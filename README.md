@@ -56,7 +56,9 @@ The mesh keeps the same position buffer throughout. The default grid has 42,657 
 
 ## The film
 
-[Orbit Earth during the fold](https://solar-fold.ywcheng.chatgpt.site/?cut=trailer&t=76&wide=1&lang=en&utm_source=github&utm_content=earth) · [72-second cut](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=en&utm_source=github&utm_content=film) · [Final tableau](https://solar-fold.ywcheng.chatgpt.site/?night=1&still=1&lang=en&utm_source=github&utm_content=night)
+[Bilingual press sheet](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [4K stills and credits](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
+
+[Orbit Earth during the fold](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=en&utm_source=github&utm_content=earth) · [72-second cut](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=en&utm_source=github&utm_content=film) · [Final tableau](https://solar-fold.ywcheng.chatgpt.site/?night=1&still=1&lang=en&utm_source=github&utm_content=night)
 
 The hosted cinema has English and Traditional Chinese intertitles, landscape and portrait masters, and 1080p / 4K playback. The camera you control runs in real time. The film masters, production renderer, score and models are separate from this public lab. The [film credits](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt) describe the sources and adaptations.
 

@@ -58,7 +58,9 @@ console.log(state.radius);      // 約為原半徑的 3.06 倍
 
 ## 回到電影
 
-[親手轉動半展開的地球](https://solar-fold.ywcheng.chatgpt.site/?cut=trailer&t=76&wide=1&lang=zh-TW&utm_source=github&utm_content=earth) · [72 秒短版](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=zh-TW&utm_source=github&utm_content=film) · [星夜終景](https://solar-fold.ywcheng.chatgpt.site/?night=1&still=1&lang=zh-TW&utm_source=github&utm_content=night)
+[中英作品簡介](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [4K 劇照與署名](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
+
+[親手轉動半展開的地球](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=zh-TW&utm_source=github&utm_content=earth) · [72 秒短版](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=zh-TW&utm_source=github&utm_content=film) · [星夜終景](https://solar-fold.ywcheng.chatgpt.site/?night=1&still=1&lang=zh-TW&utm_source=github&utm_content=night)
 
 放映室提供中英文、橫直式和 1080p／4K 預先算圖影片。能自行轉動攝影機的畫面由瀏覽器即時繪製。電影母片、完整算圖引擎、配樂與模型另行保存。詳見[影片素材與署名](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt)。
 

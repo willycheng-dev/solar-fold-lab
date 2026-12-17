@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Solar Fold · Minimal example</title>
+<link rel="icon" href="/mark.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;display:grid;grid-template-rows:minmax(0,1fr) auto;min-height:320px;height:100dvh;background:#080e17;color:#ffe8cf;font:1rem/1.55 system-ui,sans-serif}
+main{min-width:0;min-height:0}
+canvas{display:block;width:100%;height:100%}
+footer{padding:0 1rem max(1rem,env(safe-area-inset-bottom));text-align:center}
+label{display:block}input{width:min(480px,95%);height:44px;accent-color:#ffb572}
+a{color:inherit;text-underline-offset:.28em;display:block;min-height:36px}
+</style>
+</head>
+<body>
+<main><canvas aria-label="A planet meeting a plane"></canvas></main>
+<footer>
+ <label for="volume">Volume folded <output id="value" for="volume">24%</output></label>
+ <input id="volume" type="range" min="0" max="100" value="24">
+ <a href="../">Open the full lab</a>
+</footer>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

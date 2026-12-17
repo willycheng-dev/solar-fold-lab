@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070a11">
+  <meta name="description" content="Explore a sphere turning into a disk with one adjustable Three.js mesh. Scrub the cut, change the camera or reveal the wireframe.">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta property="og:title" content="Solar Fold · Interactive Three.js lab">
+  <meta property="og:description" content="Drag the cut through a planet and follow a single mesh into two dimensions.">
+  <meta property="og:image" content="https://solar-fold.ywcheng.chatgpt.site/social/lab.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="alternate" hreflang="en" href="https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en">
+  <link rel="alternate" hreflang="zh-TW" href="https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW">
+  <link rel="alternate" hreflang="x-default" href="https://solar-fold.ywcheng.chatgpt.site/lab/">
+  <link rel="icon" href="./mark.svg">
+  <title>Fold Lab · Solar Fold</title>
+  <link rel="stylesheet" href="./lab/lab.css">
+</head>
+<body>
+  <header><a id="cinema" href="https://solar-fold.ywcheng.chatgpt.site/?utm_source=github&amp;utm_content=lab"><img src="./mark.svg" alt=""><span>Solar Fold</span></a>
+    <div class="tools"><a id="source" href="https://github.com/willycheng-dev/solar-fold-lab" target="_blank" rel="noopener">
+      <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2.6 2.94 5.94 6.56.96-4.75 4.62 1.12 6.53L12 17.57l-5.87 3.08 1.12-6.53L2.5 9.5l6.56-.96z"/></svg>GitHub</a>
+      <button id="language" lang="zh-TW">繁中</button>
+    </div>
+  </header>
+  <main>
+    <div class="theatre" id="theatre">
+      <canvas id="scene" tabindex="0" aria-label="Rotate the planet with your pointer or arrow keys"></canvas>
+      <p id="error" role="status" hidden></p>
+      <p id="hint">Drag to orbit</p>
+    </div>
+    <section class="panel" aria-labelledby="title">
+      <p class="eyebrow">Three.js</p>
+      <h1 id="title">Fold lab</h1>
+      <p id="lead">Pull a planet through a plane, one ring at a time.</p>
+      <div class="measurement">
+        <label for="fraction" id="volume">Volume folded</label>
+        <output for="fraction" id="percent">24%</output>
+      </div>
+      <input type="range" id="fraction" min="0" max="1000" step="1" value="240">
+      <div class="row play"><button id="run">Play</button><button id="reset">Reset</button></div>
+      <div class="row choices">
+        <button id="grid" aria-pressed="false">Wireframe</button>
+        <button id="lock" aria-pressed="false">Lock camera</button>
+        <button id="edge" aria-pressed="false">Edge-on</button>
+      </div>
+      <div class="data"><span id="diameter">Disk / planet diameter</span><output id="ratio">3.12×</output></div>
+      <p id="explain">The first point of contact grows into a disk. Lock the camera to see how much a pullback hides.</p>
+      <a class="back" id="watch" href="https://solar-fold.ywcheng.chatgpt.site/?utm_source=github&amp;utm_content=lab">Watch the film</a>
+    </section>
+  </main>
+  <script type="module" src="./lab/main.js"></script>
+</body></html>

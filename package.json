@@ -1,7 +1,7 @@
 {
   "name": "solar-fold-lab",
   "private": true,
-  "version": "13.0.0",
+  "version": "13.0.1",
   "type": "module",
   "description": "From a planet to a single plane — an interactive Three.js mesh study.",
   "author": "Willy Cheng",

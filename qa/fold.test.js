@@ -1,3 +1,4 @@
+import {shareURL,viewHash,viewFromURL} from '../lab/view.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {dimensions,meridian} from '../lab/model.js';
@@ -61,4 +62,24 @@ test('a shared URL takes precedence over a local language preference',()=>{
  assert.equal(chooseLocale('','en',['zh-TW']),'en');
  assert.equal(chooseLocale('',null,['zh-Hant-TW']),'zh-TW');
  assert.equal(chooseLocale('',null,['pt-BR']),'en');
+});
+
+test('share links preserve a locked camera, grid and edge-on mode without campaign leakage',()=>{
+ const pose={p:.39,az:1.12,elevation:.343,edge:true,grid:true,lock:{p:.17,el:.42}};
+ const url=new URL(shareURL(pose,'zh-TW'));
+ assert.equal(url.origin+url.pathname,'https://solar-fold.ywcheng.chatgpt.site/lab/');
+ assert.equal(url.search,'?lang=zh-TW&utm_source=share&utm_content=lab');
+ assert.deepEqual(viewFromURL(url),pose);
+ assert.equal(viewHash(viewFromURL(url)),url.hash);
+ assert.deepEqual(viewFromURL('file:///demo.html'+url.hash),pose);
+});
+test('malformed links are bounded and older links retain their original progress',()=>{
+ const url='https://example.com/lab/?p=.63';
+ assert.equal(viewFromURL(url).p,.63);
+ assert.equal(viewFromURL(url+'#p=0').p,0);
+ assert.equal(viewFromURL(url+'#p=abc&az=Infinity&el=nan').az,.32);
+ assert.equal(viewFromURL(url+'#p=abc&az=Infinity&el=nan').p,.24);
+ assert.equal(viewFromURL(url+'#p=2&el=3').p,1);
+ assert.equal(viewFromURL(url+'#p=-5&el=3').p,0);
+ assert.equal(viewFromURL(url+'#p=2&el=3').elevation,1.55);
 });

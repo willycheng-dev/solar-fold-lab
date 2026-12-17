@@ -39,15 +39,24 @@
         <output for="fraction" id="percent">24%</output>
       </div>
       <input type="range" id="fraction" min="0" max="1000" step="1" value="240">
-      <div class="row play"><button id="run">Play</button><button id="reset">Reset</button></div>
+      <div class="row play"><button id="run">Play</button><button id="reset">Reset</button>
+        <button id="shareView" type="button" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m-4.5 4.5L12 3l4.5 4.5M5 11v9h14v-9"/></svg>
+          <span id="shareLabel">Share</span>
+        </button>
+      </div>
+      <div id="viewStatus" role="status" aria-live="polite" hidden></div>
       <div class="row choices">
         <button id="grid" aria-pressed="false">Wireframe</button>
         <button id="lock" aria-pressed="false">Lock camera</button>
         <button id="edge" aria-pressed="false">Edge-on</button>
       </div>
-      <div class="data"><span id="diameter">Disk / planet diameter</span><output id="ratio">3.12×</output></div>
+      <div class="data"><span id="diameter">Disk / planet diameter</span><output id="ratio">3.06×</output></div>
       <p id="explain">The first point of contact grows into a disk. Lock the camera to see how much a pullback hides.</p>
-      <a class="back" id="watch" href="https://solar-fold.ywcheng.chatgpt.site/?utm_source=github&amp;utm_content=lab">Watch the film</a>
+      <div class="more">
+        <a class="back" id="watch" href="https://solar-fold.ywcheng.chatgpt.site/?utm_source=github&amp;utm_content=lab">Watch the film</a>
+        <a class="back" id="code" href="https://github.com/willycheng-dev/solar-fold-lab" target="_blank" rel="noopener">View the code</a>
+      </div>
     </section>
   </main>
   <script type="module" src="./lab/main.js"></script>

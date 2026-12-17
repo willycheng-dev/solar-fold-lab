@@ -10,6 +10,12 @@ The disk ends up **24 times the diameter of the original planet**. Try **Lock ca
 
 This repository contains the interactive geometry study for *Solar Fold · Echo*. The film is an unofficial interpretation of Liu Cixin’s *Death’s End* and contains spoilers. The lab creates its own planet in a fragment shader. No film assets, API keys, sign-in or network calls are needed to use the downloaded demo.
 
+## Send someone your view
+
+[See the seam at 24%](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.24&grid=1) · [View the edge at 82%](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.82&edge=1) · [Lock the camera at first contact](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.12&lock=0&le=0.465)
+
+Press **Share** to pause on a frame. The link keeps the volume, angle, wireframe, side view and camera lock in its [URL fragment](lab/view.js). Even the offline file shares a public web link, so your local file path stays private. No account is required to open it.
+
 ## Three ways in
 
 | Goal | Start here |

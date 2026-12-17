@@ -19,8 +19,10 @@ export function languageLink(language,params={}){
   for(const [key,v] of Object.entries(params))url.searchParams.set(key,v);
   return url.href;
 }
-export function setLanguage(language,params){
+export function setLanguage(language,params,fragment){
   try{localStorage.setItem('sf-locale',language)}catch{}
-  location.assign(languageLink(language,params));
+  const url=new URL(languageLink(language,params));
+  if(fragment!==undefined)url.hash=fragment;
+  location.assign(url.href);
 }
 if(typeof document!=='undefined')document.documentElement.lang=locale;

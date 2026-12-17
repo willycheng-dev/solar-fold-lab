@@ -1,0 +1,38 @@
+// The fragment describes a view, never a user. It is not included in web
+// requests. A short ?p=… URL remains valid for links in the original release.
+const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
+const limit=(value,min,max,fallback)=>{
+  if(typeof value!=='string'||!value.trim()||!Number.isFinite(+value))return fallback;
+  return clamp(Number(value),min,max);
+};
+const compact=x=>String(Number(x.toFixed(7)));
+export function viewFromURL(input){
+  const url=new URL(input),f=new URLSearchParams(url.hash.slice(1));
+  const p=limit(f.get('p')??url.searchParams.get('p'),0,1,.24);
+  const az=limit(f.get('az'),-Math.PI*2,Math.PI*2,.32);
+  const elevation=limit(f.get('el'),.012,1.55,.465);
+  const edge=f.get('edge')==='1';
+  const lock=f.has('lock')?{
+    p:limit(f.get('lock'),0,1,p),
+    el:limit(f.get('le'),.012,1.55,edge ? .012 : elevation)
+  }:null;
+  return {p,az,elevation,edge,grid:f.get('grid')==='1',lock};
+}
+export function viewHash({p,az,elevation,grid,edge,lock}){
+  const hash=new URLSearchParams();
+  hash.set('p',compact(p));
+  if(az!==.32)hash.set('az',compact(az%(2*Math.PI)));
+  if(elevation!==.465)hash.set('el',compact(elevation));
+  if(grid)hash.set('grid','1');
+  if(edge)hash.set('edge','1');
+  if(lock){hash.set('lock',compact(lock.p));hash.set('le',compact(lock.el))}
+  return '#'+hash;
+}
+export function shareURL(state,locale){
+  const url=new URL('https://solar-fold.ywcheng.chatgpt.site/lab/');
+  url.searchParams.set('lang',locale==='zh-TW'?locale:'en');
+  url.searchParams.set('utm_source','share');
+  url.searchParams.set('utm_content','lab');
+  url.hash=viewHash(state);
+  return url.href;
+}

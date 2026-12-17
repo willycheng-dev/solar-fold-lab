@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import {createFold} from './mesh.js';
+import {dimensions} from './model.js';
+import {viewFromURL,viewHash,shareURL} from './view.js';
 import {en,locale,setLanguage,t} from '../src/locale.js';
 
 const $=id=>document.getElementById(id);
@@ -10,21 +12,20 @@ if(!en){
   for(const [id,text] of Object.entries({
     title:'降維實驗室',lead:'移動切面，看一顆行星如何一圈圈攤開。',
     volume:'已攤平的體積',run:'播放',reset:'重設',grid:'線框',lock:'固定鏡頭',edge:'側視',
-    diameter:'圓盤直徑 ÷ 原球直徑',hint:'拖曳旋轉視角',watch:'回放映室',language:'EN'
+    diameter:'圓盤直徑 ÷ 原球直徑',hint:'拖曳旋轉視角',watch:'回放映室',language:'EN',code:'查看程式碼',shareLabel:'分享'
   }))$(id).textContent=text;
   $('cinema').querySelector('span').textContent='太陽系成畫';
   $('scene').setAttribute('aria-label','拖曳或用方向鍵旋轉行星');
   $('language').lang='en';
 }
 $('language').title=t('Switch to English','切換為繁體中文');
-$('language').onclick=()=>{
-  setLanguage(en?'zh-TW':'en',{p:(Number($('fraction').value)/1000).toFixed(3)});
-};
+$('language').onclick=()=>setLanguage(en?'zh-TW':'en');
+$('shareView').title=t('分享目前視角','Share this view');
+$('shareView').setAttribute('aria-label',$('shareView').title);
 const input=$('fraction'),canvas=$('scene'),stage=$('theatre');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
-const init=Number(new URLSearchParams(location.search).get('p')??'.24');
-const initial=Number.isFinite(init)?clamp(init,0,1):.24;
+const initial=viewFromURL(location.href);
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}
 catch{
@@ -63,15 +64,17 @@ function start(){
   field.frustumCulled=false;
   scene.add(field);
 
-  let p=initial,az=.32,el=.465,frozen=false,grid=false,edge=false;
+  let {p,az,grid,edge}=initial,el=edge ? .012 : initial.elevation;
+  let anchor=initial.lock,frozen=!!anchor,previousURL;
+  const getView=()=>({p,az,elevation:edge?prevElevation:el,grid,edge,lock:anchor});
   let playing=false,last=0,frame=0,lost=false,dirty=true,geometryDirty=true;
-  let dims,aspect=1,span=4,target=.38,prevElevation=el;
-  function composition(d){
+  let dims,aspect=1,span=4,target=.38,prevElevation=initial.elevation;
+  function composition(d,angle=el){
     // Keep the sphere large at contact. Retreat gradually to fit the final
     // disk. Both camera modes use the same orthographic lens.
-    const top=(1-d.cut)*Math.cos(el);
-    const bottom=d.radius*Math.abs(Math.sin(el));
-    const above=Math.max(top+.32*(1-p),bottom);
+    const top=(1-d.cut)*Math.cos(angle);
+    const bottom=d.radius*Math.abs(Math.sin(angle));
+    const above=Math.max(top+.32*(1-d.p),bottom);
     const coverage=.57+.37*Math.sqrt(d.p);
     const halfWidth=Math.max(1.34,d.radius/coverage);
     return {size:Math.max(halfWidth/aspect,(above+bottom)*.58/coverage,1.63),centre:(above-bottom)*.49};
@@ -92,12 +95,17 @@ function start(){
       input.value=Math.round(p*1000);
       input.setAttribute('aria-valuetext',$('percent').value);
       $('ratio').value=dims.radius.toFixed(2)+'×';
+      const done=p===1;
+      if($('code').classList.contains('finished')!==done){
+        $('code').classList.toggle('finished',done);
+        $('code').textContent=done?t('☆ 在 GitHub 收藏','☆ Star on GitHub'):t('查看程式碼','View the code');
+      }
       geometryDirty=false;
     }
-    const fit=composition(dims);
-    // Locked means the same number of world units per screen pixel while
-    // the slider moves. Lock from the current frame to prevent a jump.
-    if(!frozen){span=fit.size;target=fit.centre}
+    // Store the lock as a pose. The receiving screen can have an entirely
+    // different shape, so pixel sizes would reproduce the wrong field of view.
+    const fit=anchor?composition(dimensions(anchor.p),anchor.el):composition(dims);
+    span=fit.size;target=fit.centre;
     camera.top=span;camera.bottom=-span;camera.left=-aspect*span;camera.right=aspect*span;
     camera.position.set(90*Math.cos(el)*Math.sin(az),90*Math.sin(el),90*Math.cos(el)*Math.cos(az));
     camera.lookAt(0,0,0);
@@ -117,7 +125,7 @@ function start(){
     if(playing){
       if(last)p=Math.min(1,p+Math.min(64,now-last)/13500);
       last=now;geometryDirty=true;
-      if(p===1)play(false);
+      if(p===1){play(false);remember()}
     }
     if(geometryDirty||dirty)display();
     if(playing&&!frame)frame=requestAnimationFrame(step);
@@ -139,21 +147,58 @@ function start(){
       t('接觸的一點逐漸擴成圓盤。試著固定鏡頭，看看跟拍時藏起了多少變化。','One point of contact grows into a disk. Lock the camera to see how much a pullback hides.');
     request();
   }
-
-  input.oninput=()=>{play(false);p=Number(input.value)/1000;geometryDirty=true;request()};
-  $('run').onclick=()=>{play(!playing)};
-  $('reset').onclick=()=>{
-    play(false);p=0;grid=edge=frozen=false;el=.465;az=.32;geometryDirty=true;sync();
+  // Pause on the selected frame. Only the share action creates a clean URL.
+  // A language change keeps incoming attribution on the local page.
+  $('language').onclick=()=>setLanguage(en?'zh-TW':'en',{},viewHash(getView()));
+  const shareButton=$('shareView'),status=$('viewStatus');
+  let messageTimer,urlTimer;
+  function remember(){
+    if(playing||location.protocol==='file:')return;
+    const hash=viewHash(getView());
+    if(previousURL===hash)return;
+    try{history.replaceState(history.state,'',hash);previousURL=hash}catch{}
+  }
+  function notice(label,url){
+    clearTimeout(messageTimer);status.hidden=false;status.textContent=label;
+    if(url){
+      const field=document.createElement('input');
+      field.setAttribute('aria-label',t('視角連結','View link'));
+      field.readOnly=true;field.value=url;status.append(field);
+      field.focus();field.select();
+    }else messageTimer=setTimeout(()=>{status.hidden=true},3000);
+  }
+  shareButton.disabled=false;
+  shareButton.onclick=async()=>{
+    play(false);remember();
+    const url=shareURL(getView(),locale);
+    const title=t('太陽系成畫・降維實驗室','Solar Fold · Fold Lab');
+    if(navigator.share){
+      try{await navigator.share({title,url});return}
+      catch(error){if(error.name==='AbortError')return}
+    }
+    try{
+      await navigator.clipboard.writeText(url);
+      notice(t('已複製目前視角的連結','View link copied'));
+    }catch{notice(t('複製下方連結，分享這個視角','Copy this link to share the view'),url)}
   };
-  $('grid').onclick=()=>{grid=!grid;sync()};
-  $('lock').onclick=()=>{frozen=!frozen;sync()};
+  function adjust(){
+    status.hidden=true;
+    clearTimeout(urlTimer);urlTimer=setTimeout(remember,220);
+  }
+  input.oninput=()=>{adjust();play(false);p=Number(input.value)/1000;geometryDirty=true;request()};
+  $('run').onclick=()=>{adjust();play(!playing)};
+  $('reset').onclick=()=>{
+    adjust();play(false);p=0;anchor=null;grid=edge=frozen=false;el=.465;az=.32;geometryDirty=true;sync();
+  };
+  $('grid').onclick=()=>{adjust();grid=!grid;sync()};
+  $('lock').onclick=()=>{adjust();frozen=!frozen;anchor=frozen?{p,el}:null;sync()};
   $('edge').onclick=()=>{
-    edge=!edge;
+    adjust();edge=!edge;
     if(edge){prevElevation=el;el=.012}else el=prevElevation;
     sync();
   };
   function orbit(dx,dy){
-
+    adjust();
     if(edge){edge=false;sync()}
     az-=dx;el=clamp(el+dy,.012,1.55);request();
   }
@@ -173,15 +218,26 @@ function start(){
     if(delta){e.preventDefault();orbit(...delta)}
   };
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();lost=true;play(false);$('error').hidden=false;
+    e.preventDefault();lost=true;shareButton.disabled=true;play(false);$('error').hidden=false;
     $('error').textContent=t('正在恢復畫面','Restoring graphics');
   });
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;$('error').hidden=true;geometryDirty=true;resize()});
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;shareButton.disabled=false;$('error').hidden=true;geometryDirty=true;resize()});
+  // Two shared links may differ only in the fragment. Browsers reuse the
+  // document for that navigation, so restore the pose without a reload.
+  window.addEventListener('hashchange',()=>{
+    const next=viewFromURL(location.href);
+    play(false);previousURL=undefined;
+    clearTimeout(urlTimer);status.hidden=true;
+    p=next.p;az=next.az;grid=next.grid;edge=next.edge;
+    prevElevation=next.elevation;el=edge ? .012 : prevElevation;
+    anchor=next.lock;frozen=!!anchor;geometryDirty=true;
+    sync();
+  });
   const observer=new ResizeObserver(resize);observer.observe(stage);
   document.addEventListener('visibilitychange',()=>{last=0;if(!document.hidden)request()});
   window.addEventListener('pagehide',event=>{
     if(event.persisted)return;
-    observer.disconnect();
+    clearTimeout(urlTimer);clearTimeout(messageTimer);observer.disconnect();
     cancelAnimationFrame(frame);
     fold.dispose();starGeometry.dispose();starShader.dispose();renderer.dispose();
   });

@@ -12,6 +12,12 @@
 
 這是《太陽系成畫・回聲》使用的降維構想，整理成可以單獨運行的 Three.js 範例。短片靈感來自劉慈欣《三體Ⅲ・死神永生》，含原著結局意象，屬非官方創作。實驗室的雲層、海洋與地底紋理都由著色器即時計算，下載後不必登入、連網或另抓影片素材。
 
+## 把這個角度分享給別人
+
+[展開 24% 時的接觸圈](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW&utm_source=github&utm_content=tech#p=0.24&grid=1) · [從側面看 82% 的圓盤](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW&utm_source=github&utm_content=tech#p=0.82&edge=1) · [把鏡頭固定在初次接觸的距離](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW&utm_source=github&utm_content=tech#p=0.12&lock=0&le=0.465)
+
+按「分享」停在這一格。[網址片段](lab/view.js)會記住進度、角度、線框、側視與固定鏡頭的位置。從離線版分享也會產生公開網頁連結，接收者看不到你的本機檔案路徑，打開即可接著操作。
+
 ## 想從哪裡開始？
 
 | 想做的事 | 入口 |

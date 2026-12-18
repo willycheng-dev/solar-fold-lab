@@ -20,9 +20,9 @@
   <link rel="alternate" hreflang="x-default" href="https://willycheng-dev.github.io/solar-fold-lab/">
   <link rel="icon" href="./mark.svg">
   <title>Solar Fold Lab · Track the equator on one Three.js mesh</title>
-  <script type="module" crossorigin src="./assets/lab-B9jpbGZ0.js"></script>
+  <script type="module" crossorigin src="./assets/lab-Cu9V-eSM.js"></script>
   <link rel="modulepreload" crossorigin href="./assets/mesh-B_g1wxGO.js">
-  <link rel="stylesheet" crossorigin href="./assets/lab-s7JRsrqi.css">
+  <link rel="stylesheet" crossorigin href="./assets/lab-DRz8js96.css">
 <link rel="canonical" href="https://willycheng-dev.github.io/solar-fold-lab/en.html">
   <meta property="og:url" content="https://willycheng-dev.github.io/solar-fold-lab/en.html">
   <meta property="og:locale" content="en_US">
@@ -79,10 +79,10 @@
   <dialog id="cardDialog" aria-labelledby="cardTitle">
     <div class="proof">
       <div class="proof-head"><h2 id="cardTitle">Your postcard</h2><form method="dialog"><button id="closeCard" aria-label="Close">×</button></form></div>
-      <canvas id="preview" width="1080" height="1350" role="img" aria-label="Your view, with a QR code to reopen it"></canvas>
-      <p id="cardNote">Scan the code to open this view. Created on your device.</p>
+      <img id="preview" width="1080" height="1350" alt="Your view, with a QR code to reopen it">
+      <p id="cardNote">Copy this view or scan the code on another device.</p>
       <p id="cardStatus" role="status"></p>
-      <div class="row"><a id="saveCard" download>Save PNG</a><button type="button" id="shareCard" hidden>Share image</button></div>
+      <div class="row"><a id="saveCard" download>Save PNG</a><button type="button" id="copyCard" aria-live="polite">Copy link</button><button type="button" id="shareCard" hidden>Share</button></div>
     </div>
   </dialog>
 </body></html>

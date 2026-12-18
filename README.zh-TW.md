@@ -18,7 +18,7 @@
 
 ### 把你看到的角度寄給朋友
 
-按「明信片」會在裝置上製作一張 1080 × 1350 的 PNG。朋友用手機掃描圖中的 QR Code，就能接手操作。電腦的「複製連結」和手機的「分享」也會保留進度、拍攝角度、赤道、側視與固定鏡頭。離線版產生的[視角連結](lab/view.js)只會指向公開網站，電腦上的檔案路徑留在本機。
+按「明信片」會在裝置上製作一張 1080 × 1350 的 PNG。朋友用手機掃描圖中的 QR Code，就能接手操作。要在同一支手機上開啟，可以直接按預覽中的「複製連結」。裝置與接收程式都支援時，「分享」會附上圖片和連結。電腦的「複製連結」和手機的「分享」也會保留進度、拍攝角度、赤道、側視與固定鏡頭。離線版產生的[視角連結](lab/view.js)只會指向公開網站，電腦上的檔案路徑留在本機。
 
 ## 為什麼球面和圓盤接得起來？
 
@@ -27,6 +27,8 @@
 球面與圓盤共用一圈頂點，這圈頂點負責把兩邊接起來。金色赤道則追蹤原本球面上的同一個緯度。兩者在一半時相遇，之後各走各的。圖中後兩格放大了接觸區。
 
 進度指的是已經落入平面的原球體積比例。球冠體積有精確公式，最後放大到 24 倍則是為了讓觀眾看見尺度變化所做的美術選擇。[看完整推導](docs/geometry.zh-TW.md)或[打開只有滑桿的範例](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=zh-TW)。
+
+可對照[極簡場景](examples/main.js)閱讀下方程式。作者保留再利用權利，詳見[使用範圍](NOTICE.md)。
 
 ```js
 import { createFold } from './lab/mesh.js';
@@ -70,6 +72,6 @@ npm run dev
 
 這份公開程式使用即時生成的行星。電影母片、完整算圖引擎、配樂與模型另行保存。作者目前沒有另行授予本專案的再利用授權，詳見[授權範圍與第三方聲明](NOTICE.md)及[影片素材與署名](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt)。
 
-如果這份圖解值得留下，歡迎按 **Star** 收藏。若在某個角度看見裂縫，請把視角連結、瀏覽器和裝置附在 [Issues](https://github.com/willycheng-dev/solar-fold-lab/issues/new)，就能重現同一個畫面。
+如果這份圖解值得留下，歡迎按 **Star** 收藏。若在某個角度看見裂縫，請把視角連結、瀏覽器和裝置附在 [Issues](https://github.com/willycheng-dev/solar-fold-lab/issues/new?template=view.yml)，就能重現同一個畫面。
 
 **Willy Cheng with GPT 6.3**

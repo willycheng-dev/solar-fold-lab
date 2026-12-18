@@ -30,11 +30,17 @@ export function viewHash({p,az,elevation,grid,edge,lock}){
   if(lock){hash.set('lock',compact(lock.p));hash.set('le',compact(lock.el))}
   return '#'+hash;
 }
-export function shareURL(state,locale){
+// Treat small cross-axis motion as finger jitter while inspecting a thin rim.
+// The tilt is cumulative for the current gesture, not per hardware sample.
+export function edgeDrag(x,y){
+  return y>=12&&y>Math.abs(x)?y*.007:0;
+}
+export const returnAngle=angle=>angle<.12 ? .465 : angle;
+export function shareURL(state,locale,medium='lab'){
   const url=new URL('https://solar-fold.ywcheng.chatgpt.site/lab/');
   url.searchParams.set('lang',locale==='zh-TW'?locale:'en');
   url.searchParams.set('utm_source','share');
-  url.searchParams.set('utm_content','lab');
+  url.searchParams.set('utm_content',medium==='postcard'?'postcard':'lab');
   url.hash=viewHash(state);
   return url.href;
 }

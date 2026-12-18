@@ -69,42 +69,71 @@ export function paintCard(canvas,shot,{zh,percent,ratio,url,grid,edge,locked}){
   matrix(c,url);
 }
 
-// The Web Share API does not support file sharing on every platform. The
-// downloadable PNG is always available, including in the offline build.
-export function bindCard({open,dialog,preview,save,share,status,render,zh,onSave}){
-  let objectURL,file,generation=0;
+// Keep a tappable view URL alongside the image. Some share targets discard
+// the caption, and some in-app browsers offer long-press instead of downloads.
+export function bindCard({open,dialog,preview,save,share,copy,status,render,getURL,zh,onSave}){
+  let objectURL,payload,link,timer,generation=0;
   const clear=()=>{
+    clearTimeout(timer);generation++;
+    preview.removeAttribute('src');
     if(objectURL)URL.revokeObjectURL(objectURL);
-    objectURL=file=null;
-    save.removeAttribute('href');share.hidden=true;status.textContent='';generation++;
+    objectURL=payload=link=null;
+    save.removeAttribute('href');share.hidden=true;status.textContent='';
+    copy.textContent=zh?'複製連結':'Copy link';
   };
+  const ready=id=>id===generation&&dialog.open;
   open.onclick=()=>{
-    clear();const id=generation;
+    clear();
+    const id=generation;
+    link=getURL();
     preview.hidden=false;
+    const fail=()=>{
+      preview.hidden=save.hidden=true;
+      status.textContent=zh?'這部裝置無法製作圖片，仍可分享視角連結。':'Image unavailable. Copy the view link instead.';
+    };
+    save.hidden=false;
+    dialog.showModal();
     try{
-      const pct=render(preview);
+      const canvas=document.createElement('canvas');
+      const pct=render(canvas,link);
       const filename='Solar-Fold-'+pct.replace('%','pct')+'.png';
-      dialog.showModal();
-      preview.toBlob(blob=>{
-        if(id!==generation||!dialog.open)return;
-        if(!blob){status.textContent=zh?'無法儲存圖片，請改用連結。':'Unable to save the image. Use the link instead.';return}
-        objectURL=URL.createObjectURL(blob);save.download=filename;save.href=objectURL;
+      canvas.toBlob(blob=>{
+        if(!ready(id))return;
+        if(!blob){fail();return}
+        objectURL=URL.createObjectURL(blob);
+        preview.src=objectURL;save.download=filename;save.href=objectURL;
         if(typeof File==='undefined'||!navigator.share||!navigator.canShare)return;
-        file=new File([blob],filename,{type:'image/png'});
-        try{share.hidden=!navigator.canShare({files:[file]})}catch{share.hidden=true}
+        const files=[new File([blob],filename,{type:'image/png'})];
+        for(const item of [{files,url:link},{files,text:link},{files}]){
+          try{if(navigator.canShare(item)){payload=item;share.hidden=false;break}}catch{}
+        }
       },'image/png');
-    }catch{
-      preview.hidden=true;status.textContent=zh?'這部裝置無法產生圖片，請改用分享連結。':'Use the view link instead. Image capture is unavailable on this device.';
-      if(!dialog.open)dialog.showModal();
-    }
+    }catch{fail()}
   };
   share.onclick=async()=>{
-    if(!file)return;
-    try{await navigator.share({files:[file]});onSave('share')}
-    catch(e){if(e.name!=='AbortError')status.textContent=zh?'請先儲存圖片再分享。':'Save the image first, then share it.'}
+    if(!payload)return;
+    const id=generation;
+    try{await navigator.share(payload);onSave('share')}
+    catch(e){if(ready(id)&&e.name!=='AbortError')status.textContent=zh?'請先儲存圖片，或複製連結。':'Save the image or copy the link.'}
+  };
+  copy.onclick=async()=>{
+    const id=generation;
+    try{
+      await navigator.clipboard.writeText(link);
+      onSave('share');
+      if(!ready(id))return;
+      clearTimeout(timer);copy.textContent=zh?'已複製':'Copied';
+      timer=setTimeout(()=>{copy.textContent=zh?'複製連結':'Copy link'},2200);
+    }catch{
+      if(!ready(id))return;
+      const field=document.createElement('input');
+      field.setAttribute('aria-label',zh?'視角連結':'View link');
+      field.readOnly=true;field.value=link;
+      status.replaceChildren(field);field.focus();field.select();
+    }
   };
   save.onclick=()=>{if(objectURL)onSave('card')};
-  dialog.addEventListener('close',clear);
+  dialog.addEventListener('close',()=>{if(!dialog.open)clear()});
   dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
   window.addEventListener('pagehide',event=>{if(!event.persisted)clear()});
 }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import {createFold} from './mesh.js';
 import {dimensions} from './model.js';
 import {bindCard,captureScene,paintCard} from './postcard.js';
-import {EDGE_ANGLE,viewFromURL,viewHash,shareURL} from './view.js';
+import {EDGE_ANGLE,edgeDrag,returnAngle,viewFromURL,viewHash,shareURL} from './view.js';
 import {en,locale,setLanguage,t} from '../src/locale.js';
 
 const $=id=>document.getElementById(id);
@@ -15,8 +15,8 @@ if(!en){
   document.title='降維實驗室 · 太陽系成畫';
   for(const [id,text] of Object.entries({
     title:'降維實驗室',one:'單一網格',lead:'拉動滑桿，讓同一張網格展開到原直徑的 24 倍。',
-    photoText:'明信片',cardTitle:'視角明信片',cardNote:'掃描圖碼就能回到這個視角。圖片只在你的裝置上製作。',
-    saveCard:'儲存 PNG',shareCard:'分享圖片',keep:'☆ 在 GitHub 收藏',
+    photoText:'明信片',cardTitle:'視角明信片',cardNote:'複製連結，或用另一部裝置掃描圖碼，就能接著玩。',
+    saveCard:'儲存 PNG',copyCard:'複製連結',shareCard:'分享',keep:'☆ 在 GitHub 收藏',
     volume:'已攤平的體積',run:'播放',reset:'重設',grid:'赤道',lock:'固定鏡頭',edge:'側視',
     diameter:'圓盤直徑 ÷ 原球直徑',hint:'拖曳旋轉視角',watch:'看短片',language:'EN',code:'看幾何原理 ↗',shareLabel:'分享'
   }))$(id).textContent=text;
@@ -24,7 +24,7 @@ if(!en){
   $('scene').setAttribute('aria-label','拖曳或用方向鍵旋轉行星');
   $('language').lang='en';
   $('code').href=$('code').href.replace('geometry.md','geometry.zh-TW.md');
-  $('preview').setAttribute('aria-label','視角明信片與重新開啟這個畫面的 QR Code');
+  $('preview').setAttribute('alt','視角明信片與重新開啟這個畫面的 QR Code');
   $('closeCard').setAttribute('aria-label','關閉');
 }
 $('language').title=t('Switch to English','切換為繁體中文');
@@ -33,7 +33,8 @@ $('language').onclick=()=>setLanguage(en?'zh-TW':'en');
 $('postcard').title=t('製作視角明信片','Create a postcard');
 $('postcard').setAttribute('aria-label',$('postcard').title);
 $('source').title=t('在 GitHub 查看實驗室原始碼','Explore the source on GitHub');
-const touchShare=navigator.maxTouchPoints>0&&!!navigator.share;
+// A laptop can expose touch points while its primary input is a mouse.
+const touchShare=matchMedia('(pointer:coarse)').matches&&!!navigator.share;
 if(!touchShare)$('shareLabel').textContent=t('複製連結','Copy link');
 $('shareView').title=t('分享目前視角','Share this view');
 $('shareView').setAttribute('aria-label',$('shareView').title);
@@ -92,7 +93,7 @@ function start(){
   let explored=false;
   const getView=()=>({p,az,elevation:edge?prevElevation:el,grid,edge,lock:anchor});
   let playing=false,last=0,frame=0,lost=false,dirty=true,geometryDirty=true;
-  let dims,aspect=1,prevElevation=initial.elevation;
+  let dims,aspect=1,prevElevation=returnAngle(initial.elevation);
   function composition(d,angle=el,frameAspect=aspect){
     // Keep the sphere large at contact. Retreat gradually to fit the final
     // disk. Both camera modes use the same orthographic lens.
@@ -209,16 +210,19 @@ function start(){
   $('postcard').disabled=false;
   bindCard({
     open:$('postcard'),dialog:$('cardDialog'),preview:$('preview'),save:$('saveCard'),
-    share:$('shareCard'),status:$('cardStatus'),zh:!en,onSave:send,
-    render:preview=>{
+    share:$('shareCard'),copy:$('copyCard'),status:$('cardStatus'),zh:!en,onSave:send,
+    getURL:()=>{
       play(false);remember();
+      return shareURL(getView(),locale,'postcard');
+    },
+    render:(preview,url)=>{
       if(geometryDirty||dirty)display();
       const lens=camera.clone();
       positionCamera(lens,1);
       const shot=captureScene(renderer,scene,lens);
       const percent=$('percent').value;
       paintCard(preview,shot,{zh:!en,percent,ratio:$('ratio').value,
-        url:shareURL(getView(),locale),grid,edge,locked:frozen});
+        url,grid,edge,locked:frozen});
       return percent;
     }
   });
@@ -235,7 +239,7 @@ function start(){
   $('lock').onclick=()=>{adjust();frozen=!frozen;anchor=frozen?{p,el}:null;sync()};
   $('edge').onclick=()=>{
     adjust();edge=!edge;
-    if(edge){prevElevation=el<=EDGE_ANGLE ? .465 : el;el=EDGE_ANGLE}else el=prevElevation;
+    if(edge){prevElevation=returnAngle(el);el=EDGE_ANGLE}else el=prevElevation;
     sync();
   };
   function orbit(dx,dy){
@@ -250,12 +254,14 @@ function start(){
   let drag;
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    drag=[e.clientX,e.clientY];canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
     if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
-    orbit((e.clientX-drag[0])*.008,(e.clientY-drag[1])*.007);
-    drag=[e.clientX,e.clientY];
+    const dx=e.clientX-drag.x;
+    const dy=edge?edgeDrag(e.clientX-drag.x0,e.clientY-drag.y0):(e.clientY-drag.y)*.007;
+    if(dx||dy)orbit(dx*.008,dy);
+    drag.x=e.clientX;drag.y=e.clientY;
   };
   canvas.onlostpointercapture=()=>{drag=null};
   canvas.onkeydown=e=>{
@@ -275,7 +281,7 @@ function start(){
     play(false);explored=false;previousURL=undefined;
     clearTimeout(urlTimer);status.hidden=true;
     p=next.p;az=next.az;grid=next.grid;edge=next.edge;
-    prevElevation=next.elevation;el=edge ? EDGE_ANGLE : prevElevation;
+    prevElevation=returnAngle(next.elevation);el=edge ? EDGE_ANGLE : next.elevation;
     anchor=next.lock;frozen=!!anchor;geometryDirty=true;
     sync();
   });

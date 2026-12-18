@@ -1,7 +1,7 @@
 {
   "name": "solar-fold-lab",
   "private": true,
-  "version": "14.0.0",
+  "version": "14.0.1",
   "type": "module",
   "description": "Track the equator of one Three.js mesh as a planet unfolds into a disk. Interactive, bilingual, offline-ready.",
   "author": "Willy Cheng",

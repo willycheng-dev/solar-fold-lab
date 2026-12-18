@@ -73,10 +73,10 @@
   <dialog id="cardDialog" aria-labelledby="cardTitle">
     <div class="proof">
       <div class="proof-head"><h2 id="cardTitle">Your postcard</h2><form method="dialog"><button id="closeCard" aria-label="Close">×</button></form></div>
-      <canvas id="preview" width="1080" height="1350" role="img" aria-label="Your view, with a QR code to reopen it"></canvas>
-      <p id="cardNote">Scan the code to open this view. Created on your device.</p>
+      <img id="preview" width="1080" height="1350" alt="Your view, with a QR code to reopen it">
+      <p id="cardNote">Copy this view or scan the code on another device.</p>
       <p id="cardStatus" role="status"></p>
-      <div class="row"><a id="saveCard" download>Save PNG</a><button type="button" id="shareCard" hidden>Share image</button></div>
+      <div class="row"><a id="saveCard" download>Save PNG</a><button type="button" id="copyCard" aria-live="polite">Copy link</button><button type="button" id="shareCard" hidden>Share</button></div>
     </div>
   </dialog>
   <script type="module" src="./lab/main.js"></script>

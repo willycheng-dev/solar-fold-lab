@@ -1,6 +1,6 @@
 # 為什麼圓盤一直變大，畫面上卻看不出來？
 
-[English](geometry.md) · [從攤平 24% 開始操作](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW&p=.24&utm_source=github&utm_content=tech)
+[English](geometry.md) · [從攤平 24% 開始操作](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=zh-TW&utm_source=github&utm_content=tech#p=.24&grid=1)
 
 | 攤平 24% 的表面 | 同一瞬間的赤道與接觸圈 |
 |---|---|

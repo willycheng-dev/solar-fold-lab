@@ -2,7 +2,7 @@ import {shareURL,viewHash,viewFromURL} from '../lab/view.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {EDGE_ANGLE} from '../lab/view.js';
+import {EDGE_ANGLE,edgeDrag,returnAngle} from '../lab/view.js';
 import {dimensions,meridian,materialRing} from '../lab/model.js';
 import {createFold} from '../lab/mesh.js';
 import {chooseLocale} from '../src/locale.js';
@@ -111,6 +111,19 @@ test('the near-grazing angle stays readable on mobile and survives a locked shar
   assert.deepEqual(viewFromURL(shareURL(v,'en')),v);
   assert.ok(390*.94*Math.sin(EDGE_ANGLE)>.8);
   assert.ok(920*.94*Math.sin(EDGE_ANGLE)<2.2);
+});
+test('the edge-on latch ignores off-axis jitter and releases for a tilt',()=>{
+  for(const [x,y] of [[80,1],[-85,7],[4,11],[80,55],[0,-17]])assert.equal(edgeDrag(x,y),0);
+  assert.equal(edgeDrag(3,13),13*.007);
+  assert.equal(returnAngle(EDGE_ANGLE+.007),.465);
+  assert.equal(returnAngle(.21),.21);
+});
+test('postcard links keep just the pose and approved medium',()=>{
+  const v=viewFromURL('https://example.com/?utm_source=threads#p=.777&el=.531&grid=1');
+  const link=new URL(shareURL(v,'zh-TW','postcard'));
+  assert.equal(link.search,'?lang=zh-TW&utm_source=share&utm_content=postcard');
+  assert.deepEqual(viewFromURL(link),v);
+  assert.equal(new URL(shareURL(v,'en','unexpected')).searchParams.get('utm_content'),'lab');
 });
 test('the lab has no external runtime resources in the single-file edition',()=>{
  const entry=readFileSync('index.html','utf8');

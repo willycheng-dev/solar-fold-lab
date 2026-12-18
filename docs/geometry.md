@@ -1,6 +1,6 @@
 # Why a growing planet can look the same size
 
-[繁體中文](geometry.zh-TW.md) · [Try the experiment](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&p=.24&utm_source=github&utm_content=tech)
+[繁體中文](geometry.zh-TW.md) · [Try the experiment](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=.24&grid=1)
 
 | Shaded surface at 24% | Same mesh, equator and guides on |
 |---|---|

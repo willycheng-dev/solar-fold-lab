@@ -128,12 +128,27 @@ button[aria-pressed=true]{border-color:var(--accent);color:#ffcfaa;background:#2
 .proof-head{display:flex;justify-content:space-between;align-items:center;gap:.7rem}
 .proof-head h2{font-size:1.16rem;font-weight:550;letter-spacing:.035em;margin:0}
 #closeCard{font-size:1.7rem;line-height:1;background:none;border:none;min-width:44px;padding:0}
-#preview{position:static;display:block;height:auto;width:min(100%,calc((96dvh - 215px)*.8));min-width:min(150px,100%);aspect-ratio:4/5;justify-self:center;cursor:default;touch-action:auto;border-radius:5px;box-shadow:0 0 0 1px #43516a70}
+#preview:not([src]){visibility:hidden}
+#preview{position:static;display:block;height:auto;width:min(100%,calc((96dvh - 228px)*.8));min-width:min(150px,100%);aspect-ratio:4/5;justify-self:center;cursor:default;touch-action:auto;border-radius:5px;box-shadow:0 0 0 1px #43516a70}
 #cardNote,#cardStatus{margin:0;font-size:.9rem;text-align:center;text-wrap:pretty}
 #cardStatus:empty{display:none}
 #cardStatus:not(:empty){color:var(--accent)}
-.proof .row{justify-content:center;flex-wrap:wrap}
-.proof .row>*{min-width:max-content;flex:1;padding-inline:.8rem;font-size:.95rem}
+.proof .row{justify-content:center;flex-wrap:wrap;gap:.42rem}
+.proof .row>*{min-width:max-content;flex:1;padding-inline:.54rem;font-size:.92rem}
+#cardStatus input{width:100%;min-width:0;padding:.48rem;border:1px solid #677789;border-radius:5px;background:#121b2a}
+#cardStatus{min-width:0}
+@media(max-width:390px),(max-height:580px) and (orientation:landscape) and (max-width:650px){
+ .proof{padding:.35rem .62rem .7rem;gap:.45rem}
+ .proof .row>*{font-size:.83rem;padding-inline:.3rem}
+ .proof .row{gap:.28rem}
+ .proof-head h2{font-size:1.05rem}
+ #cardNote,#cardStatus{font-size:.83rem}
+}
+@media(max-height:370px) and (orientation:landscape){
+ .proof{gap:.35rem;padding:.3rem .45rem .45rem}
+ .proof .row{margin-top:0}
+}
+
 #saveCard{background:var(--accent);border-radius:6px;color:#18100a;font-weight:650}
 #saveCard:not([href]){opacity:.5;pointer-events:none}
 #saveCard:hover{background:#ffdab7}

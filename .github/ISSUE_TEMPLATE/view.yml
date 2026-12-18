@@ -1,0 +1,36 @@
+name: "Report a view or interaction · 回報畫面或操作問題"
+description: "Share a reproducible pose, display problem or control issue. 可用繁體中文或英文填寫。"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 繁體中文 are both welcome. Issues are public. Please remove personal details, local file paths and private URLs.
+        本頁公開。請先移除個資、本機檔案路徑及私人網址。若能開啟實驗室，可按「分享」或「複製連結」保留視角。
+  - type: textarea
+    id: result
+    attributes:
+      label: "What happened? · 發生什麼事？"
+      description: "Describe what you expected, what you saw and the steps that led there. 請描述操作順序、預期和實際結果。"
+    validations:
+      required: true
+  - type: input
+    id: view
+    attributes:
+      label: "Shared view or slider position · 視角連結或進度"
+      description: "Use the lab’s copy link button, or describe the view. 若無法開啟，這欄可留白。"
+      placeholder: "50%, Equator on / 進度 50%，已開啟赤道"
+  - type: input
+    id: device
+    attributes:
+      label: "Device and browser · 裝置和瀏覽器"
+      placeholder: "Android, Chrome, portrait / 安卓手機、Chrome、直向"
+  - type: dropdown
+    id: version
+    attributes:
+      label: "Which edition? · 在哪個版本發生？"
+      options:
+        - "GitHub Pages"
+        - "Single HTML file · 離線單檔"
+        - "Cinema or hosted lab · 放映室或網站實驗室"
+        - "Local build · 本機開發版"
+        - "Unsure · 不確定"

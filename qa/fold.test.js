@@ -1,7 +1,9 @@
 import {shareURL,viewHash,viewFromURL} from '../lab/view.js';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {dimensions,meridian} from '../lab/model.js';
+import {readFileSync} from 'node:fs';
+import {EDGE_ANGLE} from '../lab/view.js';
+import {dimensions,meridian,materialRing} from '../lab/model.js';
 import {createFold} from '../lab/mesh.js';
 import {chooseLocale} from '../src/locale.js';
 
@@ -82,4 +84,39 @@ test('malformed links are bounded and older links retain their original progress
  assert.equal(viewFromURL(url+'#p=2&el=3').p,1);
  assert.equal(viewFromURL(url+'#p=-5&el=3').p,0);
  assert.equal(viewFromURL(url+'#p=2&el=3').elevation,1.55);
+});
+
+test('gold material latitude travels through a fixed seam without switching mesh indices',()=>{
+  for(const latitude of [-1,-.8,-.18,0,.36,.86,1]){
+    const h=1+latitude,contact=h*h*(3-h)/4;
+    let last=Infinity;
+    for(const p of [...new Set([0,.00001,.03,.24,.499999,.5,.500001,.79,.999999,1,contact])].sort((a,b)=>a-b)){
+      const d=dimensions(p),point=materialRing(d,latitude);
+      assert.ok(point.t>=-1-1e-9&&point.t<=1+1e-9);
+      assert.ok(point.t<=last+1e-8);
+      last=point.t;
+      const [radius,y,lat]=meridian(d,point.t);
+      assert.ok(Math.abs(lat-latitude)<1e-7);
+      assert.ok(radius>=0&&Math.abs(radius-point.radius)<1e-8);
+      if(p>=contact)assert.ok(y<1e-7);
+      if(Math.abs(p-contact)<1e-8)assert.ok(Math.abs(d.lip-radius)<1e-7);
+    }
+  }
+  assert.throws(()=>materialRing(dimensions(.5),1.2),RangeError);
+  assert.equal(materialRing(dimensions(.5)).t,0);
+  assert.equal(materialRing(dimensions(1)).radius,12);
+});
+test('the near-grazing angle stays readable on mobile and survives a locked share',()=>{
+  const v={p:1,az:.32,elevation:.465,edge:true,grid:false,lock:{p:.25,el:EDGE_ANGLE}};
+  assert.deepEqual(viewFromURL(shareURL(v,'en')),v);
+  assert.ok(390*.94*Math.sin(EDGE_ANGLE)>.8);
+  assert.ok(920*.94*Math.sin(EDGE_ANGLE)<2.2);
+});
+test('the lab has no external runtime resources in the single-file edition',()=>{
+ const entry=readFileSync('index.html','utf8');
+ assert.ok(!/<(?:script|img)\b[^>]*\ssrc=["'](https?:|\/\/)/i.test(entry));
+ for(const f of ['lab/main.js','lab/postcard.js','lab/view.js','lab/surface.js']){
+  const src=readFileSync(f,'utf8');
+  assert.doesNotMatch(src,/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\s*\(/);
+ }
 });

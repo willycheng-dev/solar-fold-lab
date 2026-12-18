@@ -3,7 +3,7 @@ import {dimensions, meridian} from './model.js';
 import {material} from './surface.js';
 
 // All rows live in one indexed buffer. The last column duplicates the
-// first to keep the wireframe grid continuous across its longitude seam.
+// first to keep the guide grid continuous across its longitude seam.
 export function createFold(segments=240,rows=88){
   const stride=segments+1, count=stride*(2*rows+1);
   const positions=new Float32Array(count*3);

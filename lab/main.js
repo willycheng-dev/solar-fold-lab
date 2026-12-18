@@ -1,36 +1,59 @@
 import * as THREE from 'three';
 import {createFold} from './mesh.js';
 import {dimensions} from './model.js';
-import {viewFromURL,viewHash,shareURL} from './view.js';
+import {bindCard,captureScene,paintCard} from './postcard.js';
+import {EDGE_ANGLE,viewFromURL,viewHash,shareURL} from './view.js';
 import {en,locale,setLanguage,t} from '../src/locale.js';
 
 const $=id=>document.getElementById(id);
 
-$('cinema').href=$('watch').href='https://solar-fold.ywcheng.chatgpt.site/?lang='+locale+'&utm_source=github&utm_content=lab';
+// The public and offline editions never transmit events.
+const send=()=>{};
+const via=location.hostname==='willycheng-dev.github.io'?'pages':'github';
+$('cinema').href=$('watch').href='https://solar-fold.ywcheng.chatgpt.site/?lang='+locale+'&utm_source='+via+'&utm_content=lab';
 if(!en){
   document.title='降維實驗室 · 太陽系成畫';
   for(const [id,text] of Object.entries({
-    title:'降維實驗室',lead:'移動切面，看一顆行星如何一圈圈攤開。',
-    volume:'已攤平的體積',run:'播放',reset:'重設',grid:'線框',lock:'固定鏡頭',edge:'側視',
-    diameter:'圓盤直徑 ÷ 原球直徑',hint:'拖曳旋轉視角',watch:'回放映室',language:'EN',code:'查看程式碼',shareLabel:'分享'
+    title:'降維實驗室',one:'單一網格',lead:'拉動滑桿，讓同一張網格展開到原直徑的 24 倍。',
+    photoText:'明信片',cardTitle:'視角明信片',cardNote:'掃描圖碼就能回到這個視角。圖片只在你的裝置上製作。',
+    saveCard:'儲存 PNG',shareCard:'分享圖片',keep:'☆ 在 GitHub 收藏',
+    volume:'已攤平的體積',run:'播放',reset:'重設',grid:'赤道',lock:'固定鏡頭',edge:'側視',
+    diameter:'圓盤直徑 ÷ 原球直徑',hint:'拖曳旋轉視角',watch:'看短片',language:'EN',code:'看幾何原理 ↗',shareLabel:'分享'
   }))$(id).textContent=text;
   $('cinema').querySelector('span').textContent='太陽系成畫';
   $('scene').setAttribute('aria-label','拖曳或用方向鍵旋轉行星');
   $('language').lang='en';
+  $('code').href=$('code').href.replace('geometry.md','geometry.zh-TW.md');
+  $('preview').setAttribute('aria-label','視角明信片與重新開啟這個畫面的 QR Code');
+  $('closeCard').setAttribute('aria-label','關閉');
 }
 $('language').title=t('Switch to English','切換為繁體中文');
+$('language').setAttribute('aria-label',$('language').title);
 $('language').onclick=()=>setLanguage(en?'zh-TW':'en');
+$('postcard').title=t('製作視角明信片','Create a postcard');
+$('postcard').setAttribute('aria-label',$('postcard').title);
+$('source').title=t('在 GitHub 查看實驗室原始碼','Explore the source on GitHub');
+const touchShare=navigator.maxTouchPoints>0&&!!navigator.share;
+if(!touchShare)$('shareLabel').textContent=t('複製連結','Copy link');
 $('shareView').title=t('分享目前視角','Share this view');
 $('shareView').setAttribute('aria-label',$('shareView').title);
 const input=$('fraction'),canvas=$('scene'),stage=$('theatre');
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const clamp=(v,lo,hi)=>Math.min(Math.max(v,lo),hi);
 const initial=viewFromURL(location.href);
+const blankMessage=t('無法啟動 3D。你仍可觀看短片，或在支援 WebGL 2 的瀏覽器開啟。','3D is unavailable. Watch the film or try a browser with WebGL 2.');
 let renderer;
 try{renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'high-performance'})}
 catch{
   $('error').hidden=false;
-  $('error').textContent=t('這個範例需要 WebGL 2。你仍可回放映室觀看電影。','This demo needs WebGL 2. The film is still available in the cinema.');
+  $('error').textContent=blankMessage;
+  const still=document.createElement('img');
+  still.src=stage.dataset.still;
+  still.alt=t('金色赤道還在球面上，底下的圓盤正向外攤開。','The gold equator is still on the sphere while the disk spreads below it.');
+  canvas.replaceWith(still);
+  document.body.classList.add('flat');
+  $('explain').textContent=t('下方提供推導、程式碼和電影。','The math, source and film are still available.');
+  $('postcard').hidden=true;
   $('hint').hidden=true;
   for(const el of document.querySelectorAll('.panel button,input'))el.disabled=true;
 }
@@ -64,12 +87,13 @@ function start(){
   field.frustumCulled=false;
   scene.add(field);
 
-  let {p,az,grid,edge}=initial,el=edge ? .012 : initial.elevation;
+  let {p,az,grid,edge}=initial,el=edge ? EDGE_ANGLE : initial.elevation;
   let anchor=initial.lock,frozen=!!anchor,previousURL;
+  let explored=false;
   const getView=()=>({p,az,elevation:edge?prevElevation:el,grid,edge,lock:anchor});
   let playing=false,last=0,frame=0,lost=false,dirty=true,geometryDirty=true;
-  let dims,aspect=1,span=4,target=.38,prevElevation=initial.elevation;
-  function composition(d,angle=el){
+  let dims,aspect=1,prevElevation=initial.elevation;
+  function composition(d,angle=el,frameAspect=aspect){
     // Keep the sphere large at contact. Retreat gradually to fit the final
     // disk. Both camera modes use the same orthographic lens.
     const top=(1-d.cut)*Math.cos(angle);
@@ -77,7 +101,7 @@ function start(){
     const above=Math.max(top+.32*(1-d.p),bottom);
     const coverage=.57+.37*Math.sqrt(d.p);
     const halfWidth=Math.max(1.34,d.radius/coverage);
-    return {size:Math.max(halfWidth/aspect,(above+bottom)*.58/coverage,1.63),centre:(above-bottom)*.49};
+    return {size:Math.max(halfWidth/frameAspect,(above+bottom)*.58/coverage,1.63),centre:(above-bottom)*.49};
   }
   function resize(){
     const w=stage.clientWidth,h=stage.clientHeight;
@@ -86,7 +110,17 @@ function start(){
     const density=Math.min(devicePixelRatio,2,Math.sqrt(2350000/(w*h)));
     renderer.setPixelRatio(density);renderer.setSize(w,h,false);
     starShader.uniforms.dpr.value=density;
+    fold.mesh.material.uniforms.density.value=clamp(density,1,2);
     request();
+  }
+  function positionCamera(lens,frameAspect){
+    const fit=anchor?composition(dimensions(anchor.p),anchor.el,frameAspect):composition(dims,el,frameAspect);
+    const span=fit.size;
+    lens.top=span;lens.bottom=-span;lens.left=-frameAspect*span;lens.right=frameAspect*span;
+    lens.position.set(90*Math.cos(el)*Math.sin(az),90*Math.sin(el),90*Math.cos(el)*Math.cos(az));
+    lens.lookAt(0,0,0);
+    lens.translateY(fit.centre);
+    lens.updateProjectionMatrix();
   }
   function display(){
     if(geometryDirty){
@@ -95,22 +129,13 @@ function start(){
       input.value=Math.round(p*1000);
       input.setAttribute('aria-valuetext',$('percent').value);
       $('ratio').value=dims.radius.toFixed(2)+'×';
-      const done=p===1;
-      if($('code').classList.contains('finished')!==done){
-        $('code').classList.toggle('finished',done);
-        $('code').textContent=done?t('☆ 在 GitHub 收藏','☆ Star on GitHub'):t('查看程式碼','View the code');
-      }
+      const done=explored&&p===1;
+      $('keep').hidden=!done;
       geometryDirty=false;
     }
     // Store the lock as a pose. The receiving screen can have an entirely
     // different shape, so pixel sizes would reproduce the wrong field of view.
-    const fit=anchor?composition(dimensions(anchor.p),anchor.el):composition(dims);
-    span=fit.size;target=fit.centre;
-    camera.top=span;camera.bottom=-span;camera.left=-aspect*span;camera.right=aspect*span;
-    camera.position.set(90*Math.cos(el)*Math.sin(az),90*Math.sin(el),90*Math.cos(el)*Math.cos(az));
-    camera.lookAt(0,0,0);
-    camera.translateY(target);
-    camera.updateProjectionMatrix();
+    positionCamera(camera,aspect);
     fold.setGrid(grid);
     renderer.render(scene,camera);
     dirty=false;
@@ -142,9 +167,9 @@ function start(){
     $('hint').hidden=frozen;
     $('explain').textContent=frozen?
       t('鏡頭停在目前的距離。繼續展開，圓盤會長到畫面之外。再按一次「固定鏡頭」即可看見全貌。','The camera stays here. As the disk grows it can fill the frame. Unlock the camera to fit it again.'):
-      grid?t('金色線是接觸處。藍色網格顯示球面與圓盤如何在同一圈頂點相接。','Gold marks the contact ring. The blue grid shows how one mesh joins the disk to the sphere.'):
+      grid&&!edge?t('金線是赤道。進度到一半時，它會碰到白色接縫，再向外攤開。','Gold marks the equator. It meets the white seam at 50%, then spreads across the disk.'):
       edge?t('從側面看，圓盤只剩一條線。最後一圈落下時，行星也會消失在這條線裡。','Edge-on, the disk becomes a line. The last bit of the planet vanishes into it.'):
-      t('接觸的一點逐漸擴成圓盤。試著固定鏡頭，看看跟拍時藏起了多少變化。','One point of contact grows into a disk. Lock the camera to see how much a pullback hides.');
+      t('打開「赤道」，看金線如何在 50% 時越過接縫。','Turn on Equator. Follow the gold line as it crosses the fold at 50%.');
     request();
   }
   // Pause on the selected frame. Only the share action creates a clean URL.
@@ -172,35 +197,55 @@ function start(){
     play(false);remember();
     const url=shareURL(getView(),locale);
     const title=t('太陽系成畫・降維實驗室','Solar Fold · Fold Lab');
-    if(navigator.share){
-      try{await navigator.share({title,url});return}
+    if(touchShare){
+      try{await navigator.share({title,url});send('share');return}
       catch(error){if(error.name==='AbortError')return}
     }
     try{
       await navigator.clipboard.writeText(url);
-      notice(t('已複製目前視角的連結','View link copied'));
+      notice(t('已複製目前視角的連結','View link copied'));send('share');
     }catch{notice(t('複製下方連結，分享這個視角','Copy this link to share the view'),url)}
   };
+  $('postcard').disabled=false;
+  bindCard({
+    open:$('postcard'),dialog:$('cardDialog'),preview:$('preview'),save:$('saveCard'),
+    share:$('shareCard'),status:$('cardStatus'),zh:!en,onSave:send,
+    render:preview=>{
+      play(false);remember();
+      if(geometryDirty||dirty)display();
+      const lens=camera.clone();
+      positionCamera(lens,1);
+      const shot=captureScene(renderer,scene,lens);
+      const percent=$('percent').value;
+      paintCard(preview,shot,{zh:!en,percent,ratio:$('ratio').value,
+        url:shareURL(getView(),locale),grid,edge,locked:frozen});
+      return percent;
+    }
+  });
   function adjust(){
-    status.hidden=true;
+    send('adjust');status.hidden=true;
     clearTimeout(urlTimer);urlTimer=setTimeout(remember,220);
   }
-  input.oninput=()=>{adjust();play(false);p=Number(input.value)/1000;geometryDirty=true;request()};
-  $('run').onclick=()=>{adjust();play(!playing)};
+  input.oninput=()=>{explored=true;adjust();play(false);p=Number(input.value)/1000;geometryDirty=true;request()};
+  $('run').onclick=()=>{explored=true;adjust();play(!playing)};
   $('reset').onclick=()=>{
-    adjust();play(false);p=0;anchor=null;grid=edge=frozen=false;el=.465;az=.32;geometryDirty=true;sync();
+    adjust();play(false);explored=false;p=0;anchor=null;grid=edge=frozen=false;el=.465;az=.32;geometryDirty=true;sync();
   };
   $('grid').onclick=()=>{adjust();grid=!grid;sync()};
   $('lock').onclick=()=>{adjust();frozen=!frozen;anchor=frozen?{p,el}:null;sync()};
   $('edge').onclick=()=>{
     adjust();edge=!edge;
-    if(edge){prevElevation=el;el=.012}else el=prevElevation;
+    if(edge){prevElevation=el<=EDGE_ANGLE ? .465 : el;el=EDGE_ANGLE}else el=prevElevation;
     sync();
   };
   function orbit(dx,dy){
     adjust();
+    az-=dx;
+    // A horizontal drag or ArrowLeft/Right should keep the edge-on latch.
+    // A real upward tilt is an intentional return to free orbit.
+    if(edge&&dy<=0){request();return}
     if(edge){edge=false;sync()}
-    az-=dx;el=clamp(el+dy,.012,1.55);request();
+    el=clamp(el+dy,EDGE_ANGLE,1.55);request();
   }
   let drag;
   canvas.onpointerdown=e=>{
@@ -218,18 +263,19 @@ function start(){
     if(delta){e.preventDefault();orbit(...delta)}
   };
   canvas.addEventListener('webglcontextlost',e=>{
-    e.preventDefault();lost=true;shareButton.disabled=true;play(false);$('error').hidden=false;
+    e.preventDefault();lost=true;shareButton.disabled=$('postcard').disabled=true;play(false);
+    cancelAnimationFrame(frame);frame=0;$('error').hidden=false;
     $('error').textContent=t('正在恢復畫面','Restoring graphics');
   });
-  canvas.addEventListener('webglcontextrestored',()=>{lost=false;shareButton.disabled=false;$('error').hidden=true;geometryDirty=true;resize()});
+  canvas.addEventListener('webglcontextrestored',()=>{lost=false;shareButton.disabled=$('postcard').disabled=false;$('error').hidden=true;geometryDirty=true;resize()});
   // Two shared links may differ only in the fragment. Browsers reuse the
   // document for that navigation, so restore the pose without a reload.
   window.addEventListener('hashchange',()=>{
     const next=viewFromURL(location.href);
-    play(false);previousURL=undefined;
+    play(false);explored=false;previousURL=undefined;
     clearTimeout(urlTimer);status.hidden=true;
     p=next.p;az=next.az;grid=next.grid;edge=next.edge;
-    prevElevation=next.elevation;el=edge ? .012 : prevElevation;
+    prevElevation=next.elevation;el=edge ? EDGE_ANGLE : prevElevation;
     anchor=next.lock;frozen=!!anchor;geometryDirty=true;
     sync();
   });
@@ -242,5 +288,5 @@ function start(){
     fold.dispose();starGeometry.dispose();starShader.dispose();renderer.dispose();
   });
   motion.addEventListener('change',()=>{if(motion.matches)play(false)});
-  sync();resize();
+  sync();resize();send('lab');
 }

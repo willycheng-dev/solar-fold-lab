@@ -1,5 +1,7 @@
 // The fragment describes a view, never a user. It is not included in web
 // requests. A short ?p=… URL remains valid for links in the original release.
+// Leave a hairline on the screen so rasterization cannot drop the whole disk.
+export const EDGE_ANGLE=.0024;
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(hi,x));
 const limit=(value,min,max,fallback)=>{
   if(typeof value!=='string'||!value.trim()||!Number.isFinite(+value))return fallback;
@@ -10,11 +12,11 @@ export function viewFromURL(input){
   const url=new URL(input),f=new URLSearchParams(url.hash.slice(1));
   const p=limit(f.get('p')??url.searchParams.get('p'),0,1,.24);
   const az=limit(f.get('az'),-Math.PI*2,Math.PI*2,.32);
-  const elevation=limit(f.get('el'),.012,1.55,.465);
+  const elevation=limit(f.get('el'),EDGE_ANGLE,1.55,.465);
   const edge=f.get('edge')==='1';
   const lock=f.has('lock')?{
     p:limit(f.get('lock'),0,1,p),
-    el:limit(f.get('le'),.012,1.55,edge ? .012 : elevation)
+    el:limit(f.get('le'),EDGE_ANGLE,1.55,edge ? EDGE_ANGLE : elevation)
   }:null;
   return {p,az,elevation,edge,grid:f.get('grid')==='1',lock};
 }

@@ -18,6 +18,16 @@ export function dimensions(fraction) {
   return {cut,radius,lip,p};
 }
 
+// Invert the material latitude used by surface.js. This is a coordinate
+// on the original unit sphere, independent of the fixed topology.
+export function materialRing(d,latitude=0) {
+  if(!Number.isFinite(latitude)||Math.abs(latitude)>1)throw RangeError('Latitude must be a unit-sphere height.');
+  const a=Math.acos(d.cut);
+  const t=latitude===d.cut?0:latitude<d.cut?(latitude-d.cut)/(1+d.cut):1-Math.acos(latitude)/a;
+  const [radius,y]=meridian(d,t);
+  return {t,radius,y};
+}
+
 // map(t) traces a meridian from the rim of the flattened material to
 // the north pole. The join at t=0 always lies on the plane y=0.
 // Shared (r,y,latitude) on both sides keeps the seam closed under scrubbing.

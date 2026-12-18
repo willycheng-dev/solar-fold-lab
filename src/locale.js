@@ -10,11 +10,14 @@ export function chooseLocale(search, preferred, languages=[]) {
 let saved;
 try{if(typeof window!=='undefined')saved=localStorage.getItem('sf-locale')}catch{}
 export const locale=typeof location==='undefined'?'zh-TW':
-  chooseLocale(location.search,saved,globalThis.navigator?.languages?.length?navigator.languages:[globalThis.navigator?.language]);
+  chooseLocale(location.search,globalThis.document?.documentElement?.dataset?.edition || saved,globalThis.navigator?.languages?.length?navigator.languages:[globalThis.navigator?.language]);
 export const en=locale==='en';
 export const t=(zh,english)=>en?english:zh;
 export function languageLink(language,params={}){
   const url=new URL(location.href);
+  if(globalThis.document?.documentElement?.dataset?.edition){
+    url.pathname=url.pathname.replace(/\/(?:en|zh-TW)\.html$/,'/'+language+'.html');
+  }
   url.searchParams.set('lang',language);
   for(const [key,v] of Object.entries(params))url.searchParams.set(key,v);
   return url.href;

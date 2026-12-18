@@ -5,19 +5,26 @@ import * as THREE from 'three';
 export function material(){
   return new THREE.ShaderMaterial({
     side:THREE.DoubleSide,
-    uniforms:{grid:{value:0},extent:{value:1},lip:{value:0},cut:{value:-1}},
+    uniforms:{density:{value:1},grid:{value:0},extent:{value:1},lip:{value:0},cut:{value:-1}},
     vertexShader:`
       varying vec3 vPos;
+      varying vec3 vEye,vUp,vNormal;
+      uniform float cut;
       varying vec2 vUV;
       void main(){
         vUV=uv;
         vPos=position;
-        gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+        vec4 point=modelViewMatrix*vec4(position,1.);
+        vEye=isOrthographic?vec3(0.,0.,1.):-point.xyz;
+        vUp=normalMatrix*vec3(0.,1.,0.);
+        vNormal=normalMatrix*(position+vec3(0.,cut,0.));
+        gl_Position=projectionMatrix*point;
       }`,
     fragmentShader:`
       varying vec3 vPos;
       varying vec2 vUV;
-      uniform float grid,extent,lip,cut;
+      uniform float density,grid,extent,lip,cut;
+      varying vec3 vEye,vUp,vNormal;
       float hash(vec3 p){
         p=fract(p*vec3(.1031,.11369,.13787));
         p+=dot(p,p.yzx+19.19);
@@ -51,9 +58,9 @@ export function material(){
         float r=length(vPos.xz);
         float radial=r/max(extent,.00001);
         vec3 unit=vec3(sin(angle),0.,cos(angle))*sqrt(max(0.,1.-lat*lat))+vec3(0.,lat,0.);
-        vec3 eye=normalize(cameraPosition-vPos);
-        vec3 light=normalize(vec3(-.58,.68,.44));
-        vec3 n=normalize(mix(normalize(vec3(vPos.x,vPos.y+cut,vPos.z)+vec3(0.,.000001,0.)),vec3(0,1,0),plate));
+        vec3 eye=normalize(vEye);
+        vec3 light=normalize(mat3(viewMatrix)*vec3(-.58,.68,.44));
+        vec3 n=normalize(mix(vNormal,vUp,plate)+vec3(0.,.000001,0.));
         vec3 warp=unit*vec3(3.,4.1,3.);
         float field=fbm(warp);
         float ridge=fbm(warp*1.8+field*3.2);
@@ -66,7 +73,7 @@ export function material(){
         rock=mix(rock,vec3(.73,.84,.9),smoothstep(.45,.72,cloud+grain*.062));
         float sun=dot(n,light);
         float glint=pow(max(0.,dot(normalize(light+eye),n)),52.);
-        float limb=pow(1.-abs(dot(n,eye)),3.);
+        float limb=pow(max(0.,1.-abs(dot(n,eye))),3.);
         vec3 cap=rock*(.083+1.34*max(0.,sun))*(.66+.64*grain)
           +vec3(.48,.7,.9)*glint*(1.-coast)*.46
           +vec3(.047,.27,.61)*limb*(.32+.88*max(0.,sun+.35));
@@ -87,9 +94,21 @@ export function material(){
         sheet=mix(rock*.83,sheet,smoothstep(0.,.1,t));
         float joint=exp(-abs(r-lip)*29./max(.75,extent*.15))*plate;
         vec3 colour=mix(cap,sheet,plate)+vec3(.62,.82,1.)*joint;
-        float gridLine=max(line(vUV.x*32.),line(vUV.y*16.));
-        colour=mix(colour,colour*.38+vec3(.003,.011,.027)+gridLine*vec3(.44,.76,1.),grid);
-        colour=mix(colour,vec3(.98,.47,.11),grid*(1.-smoothstep(.001,max(.012,fwidth(vUV.y)*2.3),abs(vUV.y))));
+        // Follow the original surface latitude, not the moving vertex rows.
+        // At p=0.5 latitude zero reaches the shared contact ring; it then
+        // travels outwards on the disk while the ring contracts.
+        float latitude=asin(clamp(lat,-1.,1.))/3.14159265;
+        float gridLine=max(line(vUV.x*24.),line(latitude*12.));
+        // Maintain a legible material trace on high density screens.
+        float equator=1.-smoothstep(1.25*density,1.25*density+1.,abs(lat)/max(fwidth(lat),.00001));
+        float contact=(1.-smoothstep(.43*density,.43*density+.95,abs(vUV.y)/max(fwidth(vUV.y),.00001)));
+        vec3 guide=colour*.32+vec3(.002,.008,.025)+gridLine*vec3(.32,.64,1.);
+        guide=mix(guide,vec3(.8,.93,1.),contact);
+        guide=mix(guide,vec3(1.,.54,.032),equator);
+        colour=mix(colour,guide,grid);
+        // A nearly grazing disk still needs a readable subpixel rim.
+        float grazing=1.-smoothstep(.003,.03,abs(dot(normalize(vUp),eye)));
+        colour+=vec3(.22,.49,.83)*grazing*plate*(.55+.45*radial);
         gl_FragColor=vec4(colour,1.);
         #include <colorspace_fragment>
       }`

@@ -1,32 +1,53 @@
-# Solar Fold · From a planet to a plane
+# Solar Fold Lab · 太陽系成畫
 
-**[Try it in your browser](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=readme)　·　[Watch the 4K short](https://solar-fold.ywcheng.chatgpt.site/?lang=en&utm_source=github&utm_content=readme)　·　[Download the offline lab](https://github.com/willycheng-dev/solar-fold-lab/releases/latest/download/Solar-Fold-Lab.html)　·　[繁體中文](README.zh-TW.md)**
+**[繁體中文完整說明](README.zh-TW.md)　·　[親手攤開行星](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.24&grid=1)　·　[看 4K 短片](https://solar-fold.ywcheng.chatgpt.site/?lang=zh-TW&utm_source=github&utm_content=readme)**
 
-What would you see if Earth lost a dimension? Drag a plane through a planet. Turn it edge-on. Turn on the wireframe and follow a single ring of vertices from the sphere into the disk.
+地球少了一個維度，赤道會去哪裡？把滑桿從 24% 拉過一半，看金線沿著球面落下，再向圓盤外緣展開。
 
-[![An interactive, procedurally shaded planet spreads into a disk. As wireframe mode comes on, the joined mesh becomes visible.](docs/fold.webp)](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=hero)
+**[Try it live](https://willycheng-dev.github.io/solar-fold-lab/en.html#p=.24&grid=1)　·　[How it works](docs/geometry.md)　·　[Offline HTML](https://github.com/willycheng-dev/solar-fold-lab/releases/latest/download/Solar-Fold-Lab.html)　·　[Watch in 4K](https://solar-fold.ywcheng.chatgpt.site/?lang=en&utm_source=github&utm_content=readme)**
 
-The disk ends up **24 times the diameter of the original planet**. Try **Lock camera** before moving the slider. Once you see the rim race off screen, unlock the camera and notice how much scale the pullback hides.
+Where does the equator go when a planet loses a dimension? Drag one **Three.js** mesh from a sphere to a disk **24 times as wide**. Follow the gold line past 50%.
 
-This repository contains the interactive geometry study for *Solar Fold · Echo*. The film is an unofficial interpretation of Liu Cixin’s *Death’s End* and contains spoilers. The lab creates its own planet in a fragment shader. No film assets, API keys, sign-in or network calls are needed to use the downloaded demo.
+[![A planet opens into a disk. The gold equator meets the join, then moves out along the surface.](docs/fold.webp)](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=hero#p=.24&grid=1)
 
-## Send someone your view
+## Three things to try · 三個觀察角度
 
-[See the seam at 24%](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.24&grid=1) · [View the edge at 82%](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.82&edge=1) · [Lock the camera at first contact](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=tech#p=0.12&lock=0&le=0.465)
+| Open a view | What to watch | 中文操作 |
+| --- | --- | --- |
+| [Equator at 50%](https://willycheng-dev.github.io/solar-fold-lab/en.html#p=.50&grid=1) | Move the slider in either direction. Gold marks the original equator. White marks the moving contact ring. | [赤道與接縫重合](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.5&grid=1)，左右微調看兩條線分開。 |
+| [Lock the lens](https://willycheng-dev.github.io/solar-fold-lab/en.html#p=.08&lock=0&le=.465) | Press Play. The rim races out of frame. Unlock to reveal how far the camera has to retreat. | [固定鏡頭](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.08&lock=0&le=.465)，按播放。等圓盤超出畫面，再解除固定。 |
+| [Edge-on at 82%](https://willycheng-dev.github.io/solar-fold-lab/en.html#p=.82&edge=1) | Finish the fold, then tap Edge-on again. The hairline becomes a vast disk. | [從側面看](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.82&edge=1)，拉到 100%，再按一次「側視」。 |
 
-Press **Share** to pause on a frame. The link keeps the volume, angle, wireframe, side view and camera lock in its [URL fragment](lab/view.js). Even the offline file shares a public web link, so your local file path stays private. No account is required to open it.
+Choose **Postcard** to save a 1080 × 1350 PNG. Its QR code reopens your camera angle, progress and guides on another device. The image is rendered locally. **Copy link** on desktop or **Share** on mobile sends the same view with no local file path.
 
-## Three ways in
+按「明信片」就能把畫面存成圖片。朋友掃描 QR Code，可以接著轉動你剛才看到的行星。[繁中幾何圖解](docs/geometry.zh-TW.md) · [極簡範例](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=zh-TW)
 
-| Goal | Start here |
-| --- | --- |
-| Explore on a phone | [Start at first contact](https://solar-fold.ywcheng.chatgpt.site/lab/?p=0&lang=en&utm_source=github&utm_content=lab), press **Play**, then drag the planet. |
-| Understand the math | [The spherical cap, the seam and the camera](docs/geometry.md). Includes the inverse volume formula and what the film deliberately exaggerates. |
-| Build a small scene | [Minimal example](examples/main.js) · [Mesh](lab/mesh.js) · [Meridian](lab/model.js) · [GLSL](lab/surface.js) |
+## One mesh, two coordinates
+
+The contact ring is a **shared row of vertices**. The equator is a **material latitude** that moves across those rows. The shader draws guides so you can see the difference. [Derive the geometry](docs/geometry.md) or [view the minimal example](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=en).
+
+[![Details at 24%, 50% and 76%. Gold starts above the seam and ends on the disk. The last two views are enlarged.](docs/equator.webp)](docs/geometry.md)
+
+```js
+import { createFold } from './lab/mesh.js';
+import { materialRing } from './lab/model.js';
+
+const fold = createFold();
+scene.add(fold.mesh);
+fold.setGrid(true);
+const state = fold.update(.5);     // 50% of the original volume
+const gold = materialRing(state);  // original latitude height = 0
+console.log(gold.y, gold.radius === state.lip); // 0, true
+// On teardown, remove fold.mesh from your scene and call fold.dispose().
+```
+
+[Mesh construction](lab/mesh.js) · [Volume and meridian](lab/model.js) · [GLSL](lab/surface.js) · [Minimal scene](examples/main.js) · [Tests](qa/fold.test.js)
 
 ## Run locally
 
-Use a WebGL 2 browser and Node.js 22.12 or later. For an offline screening, download the [single HTML file](https://github.com/willycheng-dev/solar-fold-lab/releases/latest/download/Solar-Fold-Lab.html) and open it in a browser. It embeds Three.js and both languages.
+For a single file, [download the lab](https://github.com/willycheng-dev/solar-fold-lab/releases/latest/download/Solar-Fold-Lab.html) and open it in a WebGL 2 browser. Both languages, procedural textures, QR generation and Three.js work offline. The public Pages build and the offline file send no analytics events. Opening a shared view or a film link uses the [hosted site](https://solar-fold.ywcheng.chatgpt.site/lab/?lang=en&utm_source=github&utm_content=readme).
+
+For development use **Node.js 22.12+**.
 
 ```sh
 git clone https://github.com/willycheng-dev/solar-fold-lab.git
@@ -35,33 +56,18 @@ npm ci
 npm run dev
 ```
 
-Open [the lab](http://127.0.0.1:5280/) or [the minimal example](http://127.0.0.1:5280/examples/). Press the arrow keys with the canvas focused to orbit. Focus the slider to step through the collapse. Share a specific state using [`?p=0.62&lang=en`](https://solar-fold.ywcheng.chatgpt.site/lab/?p=0.62&lang=en&utm_source=github&utm_content=tech).
+- [Lab](http://127.0.0.1:5280/) · [Minimal scene](http://127.0.0.1:5280/examples/). Use arrow keys on the canvas to orbit, or on the slider to step. A WebGL 2 browser with hardware acceleration is recommended.
+- `npm test` checks 20,001 volume fractions, the shared seam, latitude tracking, buffer reuse and view links.
+- `npm run build` creates the static site and `dist/Solar-Fold-Lab.html`. `npm run preview` serves it [locally](http://127.0.0.1:4280/).
 
-```js
-import { createFold } from './lab/mesh.js';
+## The film · 回聲
 
-const fold = createFold();
-scene.add(fold.mesh);           // One indexed Three.js mesh
-const state = fold.update(.24); // 24% of the original volume
-fold.setGrid(true);
-console.log(state.radius);      // ≈ 3.06 original radii
-// On teardown, remove fold.mesh from your scene and call fold.dispose().
-```
+**Spoilers for *Death’s End* · 非官方《三體》創作，含結局劇透。** The accompanying film follows a probe, a foil and a solar system losing a dimension. Choose English or Traditional Chinese, portrait or landscape, 1080p or 4K.
 
-The mesh keeps the same position buffer throughout. The default grid has 42,657 vertices and 84,480 triangles. Shading, clouds and the interior bands are procedural. The camera and the star field live separately in [lab/main.js](lab/main.js).
+[136 seconds](https://solar-fold.ywcheng.chatgpt.site/?lang=en&utm_source=github&utm_content=film) · [72 seconds](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=en&utm_source=github&utm_content=film) · [Orbit Earth](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=en&utm_source=github&utm_content=earth) · [Press sheet](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [Stills and credits](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
 
-- `npm test` checks 20,001 volume fractions, the contact seam, initial sphere, final plane, longitude closure, buffer reuse and language selection.
-- `npm run build` writes the static site and the self-contained `dist/Solar-Fold-Lab.html`.
-- `npm run preview` serves the production build at [localhost](http://127.0.0.1:4280/).
+This public study uses its own procedural planet. The production renderer, film masters, models and score are separate. The author has granted no additional reuse license for the project. See [scope and third-party notices](NOTICE.md) and [film credits](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt).
 
-## The film
+If you’d like to revisit this technique, **star the repository**. If you spot a gap, [open an issue](https://github.com/willycheng-dev/solar-fold-lab/issues/new) with your view link, browser and device.
 
-[Bilingual press sheet](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [4K stills and credits](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
-
-[Orbit Earth during the fold](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=en&utm_source=github&utm_content=earth) · [72-second cut](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=en&utm_source=github&utm_content=film) · [Final tableau](https://solar-fold.ywcheng.chatgpt.site/?night=1&still=1&lang=en&utm_source=github&utm_content=night)
-
-The hosted cinema has English and Traditional Chinese intertitles, landscape and portrait masters, and 1080p / 4K playback. The camera you control runs in real time. The film masters, production renderer, score and models are separate from this public lab. The [film credits](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt) describe the sources and adaptations.
-
-If the demo helped you understand the geometry, **star the repository** to find it again. If a seam appears, [report it](https://github.com/willycheng-dev/solar-fold-lab/issues/new) with the slider value, browser, device and a screenshot.
-
-**Willy Cheng with GPT 6.3** · [Third-party notices and scope](NOTICE.md)
+**Willy Cheng with GPT 6.3**

@@ -1,9 +1,9 @@
 {
   "name": "solar-fold-lab",
   "private": true,
-  "version": "13.0.1",
+  "version": "14.0.0",
   "type": "module",
-  "description": "From a planet to a single plane — an interactive Three.js mesh study.",
+  "description": "Track the equator of one Three.js mesh as a planet unfolds into a disk. Interactive, bilingual, offline-ready.",
   "author": "Willy Cheng",
   "license": "UNLICENSED",
   "engines": {
@@ -11,11 +11,12 @@
   },
   "scripts": {
     "dev": "vite --host 127.0.0.1 --port 5280",
-    "build": "vite build && node tools/offline.mjs",
+    "build": "vite build && node tools/offline.mjs && node tools/pages.mjs",
     "preview": "vite preview --host 127.0.0.1 --port 4280",
     "test": "node --test qa/fold.test.js"
   },
   "dependencies": {
+    "qrcode-generator": "2.0.4",
     "three": "0.180.0"
   },
   "devDependencies": {

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import {createFold} from './mesh.js';
-import {dimensions} from './model.js';
+import {dimensions,materialRing} from './model.js';
 import {bindCard,captureScene,paintCard} from './postcard.js';
 import {EDGE_ANGLE,edgeDrag,returnAngle,viewFromURL,viewHash,shareURL} from './view.js';
 import {en,locale,setLanguage,t} from '../src/locale.js';
@@ -90,8 +90,24 @@ function start(){
 
   let {p,az,grid,edge}=initial,el=edge ? EDGE_ANGLE : initial.elevation;
   let anchor=initial.lock,frozen=!!anchor,previousURL;
-  let explored=false;
-  const getView=()=>({p,az,elevation:edge?prevElevation:el,grid,edge,lock:anchor});
+  let explored=false,detail=!!initial.detail;
+  const closeup=$('detail');
+  function updateDetailButton(){
+    // The saved view can stay close while the visitor finishes the fold.
+    // Do not put a second overlay over the completion link.
+    const done=explored&&p===1;
+    const value=done?'done':String(detail)+'/'+grid+'/'+edge+'/'+frozen;
+    if(closeup.dataset.state===value)return;
+    closeup.dataset.state=value;
+    $('keep').hidden=!done;
+    closeup.hidden=!grid||edge||frozen||done;
+    closeup.setAttribute('aria-pressed',String(detail));
+    const label=detail?t('看全景','Full view'):t('放大接縫','Close-up');
+    closeup.querySelector('span').textContent=label;
+    closeup.setAttribute('aria-label',label);
+    closeup.title=label;
+  }
+  const getView=()=>({p,az,elevation:edge?prevElevation:el,grid,edge,detail,lock:anchor});
   let playing=false,last=0,frame=0,lost=false,dirty=true,geometryDirty=true;
   let dims,aspect=1,prevElevation=returnAngle(initial.elevation);
   function composition(d,angle=el,frameAspect=aspect){
@@ -116,6 +132,20 @@ function start(){
   }
   function positionCamera(lens,frameAspect){
     const fit=anchor?composition(dimensions(anchor.p),anchor.el,frameAspect):composition(dims,el,frameAspect);
+    if(detail){
+      // At 50% the normal framing spans nearly sixteen radii. Fit the
+      // material ring and seam together while keeping the polar axis.
+      // Follow their expansion again once the equator lands on the disk.
+      const gold=materialRing(dims);
+      const extent=Math.max(1.08,Math.min(dims.radius,dims.lip),gold.radius);
+      const halfHeight=extent*Math.sin(el);
+      const top=Math.max((1-dims.cut)*Math.cos(el),halfHeight);
+      const mid=(top-halfHeight)*.5;
+      const span=Math.max(extent*1.23/frameAspect,.72*(top+halfHeight),1.03);
+      const mix=THREE.MathUtils.smoothstep(dims.p,.09,.24)*(1-THREE.MathUtils.smoothstep(dims.p,.77,1));
+      fit.size=THREE.MathUtils.lerp(fit.size,Math.min(fit.size,span),mix);
+      fit.centre=THREE.MathUtils.lerp(fit.centre,mid,mix);
+    }
     const span=fit.size;
     lens.top=span;lens.bottom=-span;lens.left=-frameAspect*span;lens.right=frameAspect*span;
     lens.position.set(90*Math.cos(el)*Math.sin(az),90*Math.sin(el),90*Math.cos(el)*Math.cos(az));
@@ -130,8 +160,7 @@ function start(){
       input.value=Math.round(p*1000);
       input.setAttribute('aria-valuetext',$('percent').value);
       $('ratio').value=dims.radius.toFixed(2)+'×';
-      const done=explored&&p===1;
-      $('keep').hidden=!done;
+      updateDetailButton();
       geometryDirty=false;
     }
     // Store the lock as a pose. The receiving screen can have an entirely
@@ -164,6 +193,8 @@ function start(){
     if(on)request();
   }
   function sync(){
+    if(!grid||edge||frozen)detail=false;
+    updateDetailButton();
     for(const [id,v]of [['grid',grid],['lock',frozen],['edge',edge]])$(id).setAttribute('aria-pressed',String(v));
     $('hint').hidden=frozen;
     $('explain').textContent=frozen?
@@ -226,7 +257,7 @@ function start(){
       const shot=captureScene(renderer,scene,lens);
       const percent=$('percent').value;
       paintCard(preview,shot,{zh:!en,percent,ratio:$('ratio').value,
-        url,grid,edge,locked:frozen});
+        url,grid,edge,detail,locked:frozen});
       return percent;
     }
   });
@@ -239,6 +270,7 @@ function start(){
   $('reset').onclick=()=>{
     adjust();play(false);explored=false;p=0;anchor=null;grid=edge=frozen=false;el=.465;az=.32;geometryDirty=true;sync();
   };
+  closeup.onclick=()=>{adjust();detail=!detail;sync()};
   $('grid').onclick=()=>{adjust();grid=!grid;sync()};
   $('lock').onclick=()=>{adjust();frozen=!frozen;anchor=frozen?{p,el}:null;sync()};
   $('edge').onclick=()=>{
@@ -289,7 +321,7 @@ function start(){
     const next=viewFromURL(location.href);
     play(false);explored=false;previousURL=undefined;
     clearTimeout(urlTimer);status.hidden=true;
-    p=next.p;az=next.az;grid=next.grid;edge=next.edge;
+    p=next.p;az=next.az;grid=next.grid;edge=next.edge;detail=!!next.detail;
     prevElevation=returnAngle(next.elevation);el=edge ? EDGE_ANGLE : next.elevation;
     anchor=next.lock;frozen=!!anchor;geometryDirty=true;
     sync();

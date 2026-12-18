@@ -101,14 +101,30 @@ button[aria-pressed=true]{border-color:var(--accent);color:#ffcfaa;background:#2
 [hidden]{display:none!important}
 #source{font-size:.97rem;letter-spacing:.015em}
 .eyebrow span:first-child{opacity:.48;padding:0 .4em}
-#postcard,#keep{
+#postcard,#keep,#detail{
  position:absolute;top:1.1rem;right:1.1rem;padding:.5rem .86rem;gap:.48rem;
  background:#090f19c9;border:1px solid #7f93aa66;border-radius:8px;
  color:#e6eaf2;font-size:.92rem;backdrop-filter:blur(12px)
 }
 #postcard svg{color:var(--accent)}
-#postcard:hover,#keep:hover{border-color:var(--accent);color:var(--accent)}
-#keep{right:auto;left:1.1rem;color:var(--accent);text-decoration:none}
+#postcard:hover,#keep:hover,#detail:hover{border-color:var(--accent);color:var(--accent)}
+#keep,#detail{right:auto;left:max(.55rem,env(safe-area-inset-left));color:var(--accent);text-decoration:none}
+#detail{min-height:44px;font-size:.9rem;padding-inline:.78rem;gap:.4rem}
+#detail[aria-pressed=true]{background:#201b17ed;border-color:#e4ac78;color:#ffd6aa}
+#detail[aria-pressed=true] path{d:path('M15 15l6 6M6.7 10h6.6')}
+@media(max-width:850px) and (orientation:portrait),(max-width:650px){
+ #detail{font-size:.85rem;top:.7rem;padding-inline:.62rem}
+}
+@media(max-height:580px) and (orientation:landscape){
+ #detail{font-size:.8rem;top:.42rem;padding:.28rem .48rem}
+}
+@media(max-width:520px) and (orientation:landscape){
+ #detail{width:44px}
+ #detail span{display:none}
+}
+@media(max-width:365px){
+ #detail{font-size:.8rem;padding-inline:.45rem;gap:.26rem}
+}
 .flat .theatre{background:radial-gradient(ellipse at center,#14263a,#060910 76%)}
 .flat .theatre{display:grid;grid-template-rows:minmax(0,1fr) auto;align-content:center;justify-content:stretch}
 .flat .theatre img{display:block;min-width:0;width:100%;height:100%;object-fit:contain;align-self:end}
@@ -247,4 +263,24 @@ button[aria-pressed=true]{border-color:var(--accent);color:#ffcfaa;background:#2
 @media(max-height:340px) and (orientation:landscape){
  #explain{display:none}
  .more a{min-height:44px}
+}
+
+/* Two columns leave no useful canvas in a small split window. Keep the
+   slider close to the planet and scroll to the secondary controls. */
+@media (orientation:landscape) and (max-width:479px){
+ main{display:block}
+ .theatre{position:relative;min-height:164px;height:clamp(164px,47dvh,240px);border-right:0}
+ #postcard,#detail,#keep{min-height:44px;top:.35rem;font-size:.81rem}
+ #postcard{right:.62rem}
+ #detail,#keep{left:.62rem;right:auto}
+ #detail{width:auto;padding-inline:.55rem}
+ #detail span{display:inline}
+ #hint{display:none}
+ .panel{padding:.45rem max(.7rem,env(safe-area-inset-right)) .5rem max(.7rem,env(safe-area-inset-left))}
+ .panel h1{display:none}
+ .play button,.choices button{font-size:.84rem;min-height:44px}
+}
+@media (max-height:580px) and (orientation:landscape) and (min-width:480px) and (max-width:545px){
+ #keep{left:.3rem;font-size:.74rem;letter-spacing:0;padding-inline:.28rem}
+ #postcard{right:.3rem}
 }

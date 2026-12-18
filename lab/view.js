@@ -18,14 +18,17 @@ export function viewFromURL(input){
     p:limit(f.get('lock'),0,1,p),
     el:limit(f.get('le'),EDGE_ANGLE,1.55,edge ? EDGE_ANGLE : elevation)
   }:null;
-  return {p,az,elevation,edge,grid:f.get('grid')==='1',lock};
+  const grid=f.get('grid')==='1';
+  const detail=grid&&!edge&&!lock&&f.get('detail')==='1';
+  return {p,az,elevation,edge,grid,lock,...(detail?{detail:true}:{})};
 }
-export function viewHash({p,az,elevation,grid,edge,lock}){
+export function viewHash({p,az,elevation,grid,edge,lock,detail}){
   const hash=new URLSearchParams();
   hash.set('p',compact(p));
   if(az!==.32)hash.set('az',compact(az%(2*Math.PI)));
   if(elevation!==.465)hash.set('el',compact(elevation));
   if(grid)hash.set('grid','1');
+  if(detail&&grid&&!edge&&!lock)hash.set('detail','1');
   if(edge)hash.set('edge','1');
   if(lock){hash.set('lock',compact(lock.p));hash.set('le',compact(lock.el))}
   return '#'+hash;

@@ -39,7 +39,7 @@ function matrix(ctx,url){
   }
 }
 
-export function paintCard(canvas,shot,{zh,percent,ratio,url,grid,edge,locked}){
+export function paintCard(canvas,shot,{zh,percent,ratio,url,grid,edge,detail,locked}){
   canvas.width=1080;canvas.height=1350;
   const c=canvas.getContext('2d');
   const bg=c.createRadialGradient(485,565,70,515,561,810);
@@ -56,7 +56,7 @@ export function paintCard(canvas,shot,{zh,percent,ratio,url,grid,edge,locked}){
   };
   const sans='system-ui, "Microsoft JhengHei", sans-serif';
   line('S O L A R   F O L D    /    L A B',66,82,'600 25px '+sans,peach);
-  const mode=[grid&&(zh?'赤道':'EQUATOR'),edge&&(zh?'側視':'EDGE-ON'),locked&&(zh?'固定鏡頭':'LOCKED')].filter(Boolean).join('  ·  ');
+  const mode=[detail&&(zh?'特寫':'CLOSE-UP'),grid&&(zh?'赤道':'EQUATOR'),edge&&(zh?'側視':'EDGE-ON'),locked&&(zh?'固定鏡頭':'LOCKED')].filter(Boolean).join('  ·  ');
   line(mode||'T H R E E . J S',1013,82,'500 23px '+sans,'#c7dcf3','right',475);
   line(zh?'太陽系成畫':'A planet unfolds',62,184,(zh?'600 78px ':'normal 87px ')+type);
   c.fillStyle='#7197ab80';c.fillRect(68,1003,944,2);

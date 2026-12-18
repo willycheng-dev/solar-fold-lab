@@ -69,6 +69,8 @@ z < cut   →   t = (z − cut) / (1 + cut)      （圓盤）
 
 ## 4. 拆開幾何和鏡頭來看
 
+[接縫特寫](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.5&grid=1&detail=1)會讓兩條線相遇的地方留在畫面裡。按「看全景」可以看見圓盤外緣。想比較直徑的變化，請先固定鏡頭，再單獨移動進度。
+
 使用正交攝影機時，圓盤投影的長軸直徑以像素計算，等於
 
 ```text

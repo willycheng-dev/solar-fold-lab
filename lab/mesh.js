@@ -5,6 +5,8 @@ import {material} from './surface.js';
 // All rows live in one indexed buffer. The last column duplicates the
 // first to keep the guide grid continuous across its longitude seam.
 export function createFold(segments=240,rows=88){
+  if(!Number.isSafeInteger(segments)||segments<3||!Number.isSafeInteger(rows)||rows<1)
+    throw RangeError('Use at least three segments and one row per side.');
   const stride=segments+1, count=stride*(2*rows+1);
   const positions=new Float32Array(count*3);
   const coordinates=new Float32Array(count*2);

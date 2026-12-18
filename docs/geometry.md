@@ -68,6 +68,8 @@ At full collapse the equator lies halfway out by radius, enclosing one quarter o
 
 ## 4. Check the camera
 
+[Close-up at 50%](https://willycheng-dev.github.io/solar-fold-lab/en.html#p=.5&grid=1&detail=1) keeps the join in view so you can compare the two lines. Choose **Full view** to see the rim. To compare apparent sizes, use **Lock camera** and leave the slider as the only variable.
+
 In an orthographic camera, the projected diameter in pixels along the major axis is
 
 ```text

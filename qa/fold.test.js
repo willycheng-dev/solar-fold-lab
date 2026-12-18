@@ -137,3 +137,45 @@ test('the lab has no external runtime resources in the single-file edition',()=>
   assert.doesNotMatch(src,/\b(fetch|sendBeacon|XMLHttpRequest|WebSocket)\s*\(/);
  }
 });
+
+test('invalid geometry inputs fail before changing a single vertex',()=>{
+  const fold=createFold(12,9);
+  const d=fold.update(.5);
+  const buffer=fold.mesh.geometry.attributes.position;
+  const positions=buffer.array.slice(),version=buffer.version;
+  for(const value of [NaN,Infinity,-Infinity,'0.5',undefined,null]){
+    assert.throws(()=>dimensions(value),RangeError);
+    assert.throws(()=>fold.update(value),RangeError);
+    assert.throws(()=>meridian(d,value),RangeError);
+    for(const key of ['cut','radius','lip','p']){
+      const broken={...d,[key]:value};
+      assert.throws(()=>materialRing(broken),RangeError);
+      assert.throws(()=>meridian(broken,0),RangeError);
+    }
+  }
+  assert.equal(buffer.version,version);
+  assert.deepEqual(buffer.array,positions);
+  fold.dispose();
+  for(const invalid of [null,{}, {...d,cut:2},{...d,p:2},{...d,lip:7,radius:2},{...d,lip:-.01}]){
+    assert.throws(()=>materialRing(invalid),RangeError);
+  }
+  for(const [n,r] of [[0,13],[1,1],[3,0],[5,.25],[Infinity,3]])assert.throws(()=>createFold(n,r),RangeError);
+});
+test('rows close exactly at the rim, seam and pole even with arithmetic drift',()=>{
+  for(const p of [0,.01,.24,.39,.5,.71,.99,1]){
+    const d=dimensions(p);
+    assert.deepEqual(meridian(d,0),[d.lip,0,d.cut]);
+    for(const t of [-50,-1.0000001,-1])assert.deepEqual(meridian(d,t),[d.radius,0,-1]);
+    for(const t of [49*(1/49),1-Number.EPSILON,1,1+Number.EPSILON,2])
+      assert.deepEqual(meridian(d,t),[0,1-d.cut,1]);
+  }
+});
+test('close-up URLs can only zoom a visible equator with an unlocked oblique camera',()=>{
+  const link='https://example.test/#p=.5&grid=1&detail=1';
+  const pose=viewFromURL(link);
+  assert.equal(pose.detail,true);
+  assert.deepEqual(viewFromURL(shareURL(pose,'en','postcard')),pose);
+  for(const suffix of ['&edge=1','&lock=0'])assert.equal(viewFromURL(link+suffix).detail,undefined);
+  assert.equal(viewFromURL(link.replace('grid=1','grid=0')).detail,undefined);
+  assert(!viewHash({...pose,edge:true}).includes('detail'));
+});

@@ -10,15 +10,15 @@
 
 ## 試著看三次
 
-1. **[從 50% 往兩邊拖](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.5&grid=1)**。白線是球面碰到平面的地方，金線是原本的赤道。進度剛好一半時，兩條線會疊在一起。往左拉，赤道回到球面。往右拉，赤道在圓盤上擴大。
-2. **[把鏡頭固定在第一次接觸的位置](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.08&lock=0&le=.465)**。按「播放」讓圓盤長到畫面以外，再按一次「固定鏡頭」。這樣就看得出平時鏡頭退了多遠。
+1. **[放大接縫，從 50% 往兩邊拖](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.5&grid=1&detail=1)**。白線是球面碰到平面的地方，金線是原本的赤道。進度剛好一半時，兩條線會疊在一起。往左拉，赤道回到球面。往右拉，赤道在圓盤上擴大。
+2. **[鏡頭已固定在第一次接觸的位置](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.08&lock=0&le=.465)**。按「播放」讓圓盤長到畫面以外，再按「固定鏡頭」解除固定。這樣就看得出平時鏡頭退了多遠。
 3. **[從側面看最後的球冠](https://willycheng-dev.github.io/solar-fold-lab/zh-TW.html#p=.82&edge=1)**。把滑桿拉到 100%，等球面降到細線裡，按一次「側視」切回斜上方。剛才的細線會佔去大半個畫面。
 
 手機可以直接拖曳行星。使用鍵盤時，按 Tab 移到畫面，以方向鍵旋轉視角。移到滑桿後，用左右鍵微調進度。
 
 ### 把你看到的角度寄給朋友
 
-按「明信片」會在裝置上製作一張 1080 × 1350 的 PNG。朋友用手機掃描圖中的 QR Code，就能接手操作。要在同一支手機上開啟，可以直接按預覽中的「複製連結」。裝置與接收程式都支援時，「分享」會附上圖片和連結。電腦的「複製連結」和手機的「分享」也會保留進度、拍攝角度、赤道、側視與固定鏡頭。離線版產生的[視角連結](lab/view.js)只會指向公開網站，電腦上的檔案路徑留在本機。
+按「明信片」會在裝置上製作一張 1080 × 1350 的 PNG。朋友用手機掃描圖中的 QR Code，就能接手操作。要在同一支手機上開啟，可以直接按預覽中的「複製連結」。裝置與接收程式都支援時，「分享」會附上圖片和連結。電腦的「複製連結」和手機的「分享」也會保留進度、拍攝角度、赤道、接縫特寫、側視與固定鏡頭。離線版產生的[視角連結](lab/view.js)只會指向公開網站，電腦上的檔案路徑留在本機。
 
 ## 為什麼球面和圓盤接得起來？
 
@@ -26,7 +26,7 @@
 
 球面與圓盤共用一圈頂點，這圈頂點負責把兩邊接起來。金色赤道則追蹤原本球面上的同一個緯度。兩者在一半時相遇，之後各走各的。圖中後兩格放大了接觸區。
 
-進度指的是已經落入平面的原球體積比例。球冠體積有精確公式，最後放大到 24 倍則是為了讓觀眾看見尺度變化所做的美術選擇。[看完整推導](docs/geometry.zh-TW.md)或[打開只有滑桿的範例](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=zh-TW)。
+進度指的是已經落入平面的原球體積比例。進度在 24% 時，圓盤直徑是原來的 3.06 倍。球冠體積有精確公式。為了讓觀眾看見尺度的變化，我調整了圓盤擴張的速度，讓它最後長到原來的 24 倍。[看完整推導](docs/geometry.zh-TW.md)或[打開只有滑桿的範例](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=zh-TW)。
 
 可對照[極簡場景](examples/main.js)閱讀下方程式。作者保留再利用權利，詳見[使用範圍](NOTICE.md)。
 
@@ -66,9 +66,9 @@ npm run dev
 
 **非官方《三體》創作，含《死神永生》結局劇透。** 探測艇伸出機械手臂，夾向一張薄得幾乎看不見的箔片。接下來，整個太陽系開始失去一個維度。
 
-[136 秒正片](https://solar-fold.ywcheng.chatgpt.site/?lang=zh-TW&utm_source=github&utm_content=film) · [72 秒精華](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=zh-TW&utm_source=github&utm_content=film) · [轉動半展開的地球](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=zh-TW&utm_source=github&utm_content=earth) · [中英作品簡介](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [劇照與署名](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
+[136 秒正片](https://solar-fold.ywcheng.chatgpt.site/?lang=zh-TW&utm_source=github&utm_content=film) · [72 秒精華](https://solar-fold.ywcheng.chatgpt.site/?edit=short&lang=zh-TW&utm_source=github&utm_content=film) · [轉動地球](https://solar-fold.ywcheng.chatgpt.site/?cut=full&t=172&wide=1&lang=zh-TW&utm_source=github&utm_content=earth) · [中英作品簡介](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Press.pdf) · [劇照與署名](https://solar-fold.ywcheng.chatgpt.site/press/Solar-Fold-Stills.zip)
 
-放映室提供繁中及英文字幕、橫式與直式畫面，可選自動、1080p 或 4K。從放映室按「親手攤開」，就能回到互動實驗。
+放映室提供繁中及英文字幕、橫式與直式畫面，可選自動、1080p 或 4K。在地球鏡頭按「追蹤赤道」，實驗室就會從相同的降維體積比例開始。接著拖過 50%，看赤道越過接縫。
 
 這份公開程式使用即時生成的行星。電影母片、完整算圖引擎、配樂與模型另行保存。作者目前沒有另行授予本專案的再利用授權，詳見[授權範圍與第三方聲明](NOTICE.md)及[影片素材與署名](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt)。
 

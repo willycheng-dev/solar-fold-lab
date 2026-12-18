@@ -194,13 +194,17 @@ function start(){
     }else messageTimer=setTimeout(()=>{status.hidden=true},3000);
   }
   shareButton.disabled=false;
+  let sharePending=false;
   shareButton.onclick=async()=>{
+    if(sharePending)return;
     play(false);remember();
     const url=shareURL(getView(),locale);
     const title=t('太陽系成畫・降維實驗室','Solar Fold · Fold Lab');
     if(touchShare){
+      sharePending=true;
       try{await navigator.share({title,url});send('share');return}
       catch(error){if(error.name==='AbortError')return}
+      finally{sharePending=false}
     }
     try{
       await navigator.clipboard.writeText(url);
@@ -254,12 +258,17 @@ function start(){
   let drag;
   canvas.onpointerdown=e=>{
     if(!e.isPrimary||e.button!==0)return;
-    drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};canvas.setPointerCapture(e.pointerId);
+    drag={x:e.clientX,y:e.clientY,lift:0};canvas.setPointerCapture(e.pointerId);
   };
   canvas.onpointermove=e=>{
     if(!drag||!canvas.hasPointerCapture(e.pointerId))return;
     const dx=e.clientX-drag.x;
-    const dy=edge?edgeDrag(e.clientX-drag.x0,e.clientY-drag.y0):(e.clientY-drag.y)*.007;
+    let dy=(e.clientY-drag.y)*.007;
+    if(edge){
+      const motion=edgeDrag(dx,e.clientY-drag.y,drag.lift);
+      drag.lift=motion.lift;
+      dy=motion.tilt;
+    }
     if(dx||dy)orbit(dx*.008,dy);
     drag.x=e.clientX;drag.y=e.clientY;
   };

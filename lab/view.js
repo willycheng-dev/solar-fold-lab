@@ -30,10 +30,12 @@ export function viewHash({p,az,elevation,grid,edge,lock}){
   if(lock){hash.set('lock',compact(lock.p));hash.set('le',compact(lock.el))}
   return '#'+hash;
 }
-// Treat small cross-axis motion as finger jitter while inspecting a thin rim.
-// The tilt is cumulative for the current gesture, not per hardware sample.
-export function edgeDrag(x,y){
-  return y>=12&&y>Math.abs(x)?y*.007:0;
+// Accumulate only motion toward a tilt. A horizontal sweep clears the
+// pending tilt, so the finger can turn a corner without lifting. The first
+// 12 CSS pixels are a dead zone, never applied to the camera on release.
+export function edgeDrag(dx,dy,pending=0){
+  const lift=Math.max(0,pending+dy-Math.abs(dx));
+  return {lift,tilt:Math.max(0,lift-12)*.007};
 }
 export const returnAngle=angle=>angle<.12 ? .465 : angle;
 export function shareURL(state,locale,medium='lab'){

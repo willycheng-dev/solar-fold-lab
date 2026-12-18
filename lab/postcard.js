@@ -72,7 +72,7 @@ export function paintCard(canvas,shot,{zh,percent,ratio,url,grid,edge,locked}){
 // Keep a tappable view URL alongside the image. Some share targets discard
 // the caption, and some in-app browsers offer long-press instead of downloads.
 export function bindCard({open,dialog,preview,save,share,copy,status,render,getURL,zh,onSave}){
-  let objectURL,payload,link,timer,generation=0;
+  let objectURL,payload,link,timer,generation=0,sharing=false,backdrop=false;
   const clear=()=>{
     clearTimeout(timer);generation++;
     preview.removeAttribute('src');
@@ -111,10 +111,12 @@ export function bindCard({open,dialog,preview,save,share,copy,status,render,getU
     }catch{fail()}
   };
   share.onclick=async()=>{
-    if(!payload)return;
+    if(!payload||sharing)return;
     const id=generation;
+    sharing=true;status.textContent='';share.setAttribute('aria-busy','true');
     try{await navigator.share(payload);onSave('share')}
     catch(e){if(ready(id)&&e.name!=='AbortError')status.textContent=zh?'請先儲存圖片，或複製連結。':'Save the image or copy the link.'}
+    finally{sharing=false;share.removeAttribute('aria-busy')}
   };
   copy.onclick=async()=>{
     const id=generation;
@@ -134,6 +136,11 @@ export function bindCard({open,dialog,preview,save,share,copy,status,render,getU
   };
   save.onclick=()=>{if(objectURL)onSave('card')};
   dialog.addEventListener('close',()=>{if(!dialog.open)clear()});
-  dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
+  dialog.addEventListener('pointerdown',e=>{backdrop=e.target===dialog});
+  dialog.addEventListener('pointercancel',()=>{backdrop=false});
+  dialog.addEventListener('click',e=>{
+    if(backdrop&&e.target===dialog)dialog.close();
+    backdrop=false;
+  });
   window.addEventListener('pagehide',event=>{if(!event.persisted)clear()});
 }

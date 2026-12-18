@@ -113,8 +113,12 @@ test('the near-grazing angle stays readable on mobile and survives a locked shar
   assert.ok(920*.94*Math.sin(EDGE_ANGLE)<2.2);
 });
 test('the edge-on latch ignores off-axis jitter and releases for a tilt',()=>{
-  for(const [x,y] of [[80,1],[-85,7],[4,11],[80,55],[0,-17]])assert.equal(edgeDrag(x,y),0);
-  assert.equal(edgeDrag(3,13),13*.007);
+  for(const [x,y] of [[80,1],[-85,7],[4,11],[80,55],[0,-17]])assert.equal(edgeDrag(x,y).tilt,0);
+  assert.equal(edgeDrag(3,16).tilt,.007);
+  let motion=edgeDrag(180,2);
+  for(let j=0;j<6;j++)motion=edgeDrag(0,5,motion.lift);
+  assert.equal(motion.tilt,18*.007);
+  assert.deepEqual(edgeDrag(40,1,9),{lift:0,tilt:0});
   assert.equal(returnAngle(EDGE_ANGLE+.007),.465);
   assert.equal(returnAngle(.21),.21);
 });

@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Track the equator of one Three.js mesh as a planet unfolds into a disk. Interactive, bilingual, offline-ready.",
   "author": "Willy Cheng",
-  "license": "UNLICENSED",
+  "license": "MIT",
   "engines": {
     "node": ">=22.12"
   },

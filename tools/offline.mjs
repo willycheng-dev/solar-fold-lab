@@ -15,7 +15,7 @@ if(output.filter(item=>item.type==='chunk').length!==1)throw Error('Expected exa
 if(!bundle||bundle.imports.length||bundle.dynamicImports.length)throw Error('Incomplete offline bundle');
 const read=path=>fs.readFileSync(path,'utf8');
 const icon='data:image/svg+xml;base64,'+Buffer.from(read('public/mark.svg')).toString('base64');
-const licenses=['three','qrcode-generator'].map(id=>read('public/licenses/'+id+'-LICENSE.txt')).join('\n');
+const licenses=['three','qrcode-generator'].map(id=>read('public/licenses/'+id+'-LICENSE.txt')).concat(read('LICENSE')).join('\n');
 const html=read('index.html')
   .replaceAll('./mark.svg',icon)
   .replace('./social/grid.jpg','data:image/jpeg;base64,'+fs.readFileSync('public/social/grid.jpg').toString('base64'))

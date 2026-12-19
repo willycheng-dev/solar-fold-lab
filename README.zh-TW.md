@@ -28,7 +28,7 @@
 
 進度指的是已經落入平面的原球體積比例。進度在 24% 時，圓盤直徑是原來的 3.06 倍。球冠體積有精確公式。為了讓觀眾看見尺度的變化，我調整了圓盤擴張的速度，讓它最後長到原來的 24 倍。[看完整推導](docs/geometry.zh-TW.md)或[打開只有滑桿的範例](https://willycheng-dev.github.io/solar-fold-lab/examples/?lang=zh-TW)。
 
-可對照[極簡場景](examples/main.js)閱讀下方程式。作者保留再利用權利，詳見[使用範圍](NOTICE.md)。
+可對照[極簡場景](examples/main.js)閱讀下方程式。程式採 [MIT 授權](LICENSE)，可自由使用與修改。
 
 ```js
 import { createFold } from './lab/mesh.js';
@@ -70,7 +70,7 @@ npm run dev
 
 放映室提供繁中及英文字幕、橫式與直式畫面，可選自動、1080p 或 4K。在地球鏡頭按「追蹤赤道」，實驗室就會從相同的降維體積比例開始。接著拖過 50%，看赤道越過接縫。
 
-這份公開程式使用即時生成的行星。電影母片、完整算圖引擎、配樂與模型另行保存。作者目前沒有另行授予本專案的再利用授權，詳見[授權範圍與第三方聲明](NOTICE.md)及[影片素材與署名](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt)。
+這份公開程式使用即時生成的行星。電影母片、完整算圖引擎、配樂與模型另行保存。實驗室的程式與文件採 [MIT 授權](LICENSE)，電影、劇照、配樂與預覽圖片不在範圍內，詳見[授權範圍與第三方聲明](NOTICE.md)及[影片素材與署名](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt)。
 
 如果這份圖解值得留下，歡迎按 **Star** 收藏。若在某個角度看見裂縫，請把視角連結、瀏覽器和裝置附在 [Issues](https://github.com/willycheng-dev/solar-fold-lab/issues/new?template=view.yml)，就能重現同一個畫面。
 

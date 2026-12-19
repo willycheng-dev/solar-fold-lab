@@ -30,7 +30,7 @@ The slider measures the fraction of the original sphere’s volume that has fold
 
 [![Details at 24%, 50% and 76%. Gold starts above the seam and ends on the disk. The last two views are enlarged.](docs/equator.webp)](docs/geometry.md)
 
-Read this example alongside the [minimal scene](examples/main.js). See the [scope of use](NOTICE.md) before reusing the code.
+Read this example alongside the [minimal scene](examples/main.js). The code is [MIT licensed](LICENSE).
 
 ```js
 import { createFold } from './lab/mesh.js';
@@ -72,7 +72,7 @@ npm run dev
 
 In the Earth view, choose **Equator** to open the model at the same fraction of collapsed volume. Drag past 50% to see the equator slide onto the disk.
 
-This public study uses its own procedural planet. The production renderer, film masters, models and score are separate. The author has granted no additional reuse license for the project. See [scope and third-party notices](NOTICE.md) and [film credits](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt).
+This public study uses its own procedural planet. The production renderer, film masters, models and score are separate. The lab's code and documentation are released under the [MIT license](LICENSE). The film, its stills, its music and the preview images are not included. See [scope and third-party notices](NOTICE.md) and [film credits](https://solar-fold.ywcheng.chatgpt.site/licenses/credits.txt).
 
 If you’d like to revisit this technique, **star the repository**. If you spot a gap, [open an issue](https://github.com/willycheng-dev/solar-fold-lab/issues/new?template=view.yml) with your view link, browser and device.
 
